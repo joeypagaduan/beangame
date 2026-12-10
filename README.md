@@ -1,5 +1,7 @@
 # Bean Game Tracker
 
+*Where family gets cutthroat...* Coded by whathappened?
+
 A phone-first web app for tracking who owes whom during a game of Bohnanza (3 to 7 players).
 It's plain static files with no framework and no build step. Everything is stored in the browser's
 localStorage under the key `beanGameTracker`. It installs to the home screen and works offline.
@@ -11,9 +13,10 @@ localStorage under the key `beanGameTracker`. It installs to the home screen and
 | `index.html` | The whole app: inline CSS, the owes math (`<script id="core">`), and the UI |
 | `manifest.webmanifest` | Install metadata (relative paths, so it works under `/beangame/`) |
 | `sw.js` | Service worker that caches the app so it runs offline |
-| `icons/` | Home-screen icons (original bean design) |
+| `icons/` | Home-screen icons (crowned bean); `icon-art.svg` is the source drawing |
+| `images/title.jpg` | Title-screen artwork |
 | `tests/owes-test.js` | Tests for the owes math (loads the core script straight out of `index.html`) |
-| `tools/make-icons.py` | Redraws the PNG icons with no dependencies |
+| `tools/make-icons.js` | Renders `icons/icon-art.svg` into the PNG icons (needs `playwright-core`, see the file) |
 
 ## Run it locally
 
@@ -51,7 +54,10 @@ If your default branch is `master`, use that name in the last line. After a minu
 
 ### Publishing an update
 
-Change the `VERSION` string at the top of `sw.js` (for example `beangame-v2`), then commit and push.
+1. Bump `APP_VERSION` and add a `CHANGELOG` entry near the top of the settings code in `index.html`
+   (it shows in Settings → About).
+2. Change the `VERSION` string at the top of `sw.js` to match (for example `beangame-v1.2`).
+3. Commit and push.
 Phones get the new version the next time the app opens with a connection, and show it on the launch after that.
 
 ## Your data

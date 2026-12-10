@@ -6,23 +6,35 @@
 <meta name="theme-color" content="#1f6f5c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Bean Game">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bean Game Tracker">
 <title>Bean Game Tracker</title>
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+// Apply the saved theme and accent before the page paints (no flash).
+(function () {
+  var p = {}; try { p = (JSON.parse(localStorage.getItem("beanGameTracker")) || {}).prefs || {}; } catch (e) {}
+  var dark = p.theme === "dark" || (p.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.dark = dark ? "1" : "0";
+  document.documentElement.dataset.accent = p.accent || "teal";
+})();
+</script>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 :root{
   --bg:#f6f3ec;--fg:#1d1b17;--muted:#6f685c;--card:#ffffff;--line:#e2dccf;
   --accent:#1f6f5c;--accent-fg:#ffffff;--danger:#b3261e;--warn-bg:#fff4d6;--warn-fg:#6b4e00;
-  color-scheme:light dark;
+  color-scheme:light;
 }
-@media (prefers-color-scheme:dark){
-  :root{--bg:#141412;--fg:#f1ede4;--muted:#a59e90;--card:#1f1e1b;--line:#38352e;
-    --accent:#45b894;--accent-fg:#06120d;--danger:#ff8a80;--warn-bg:#3a3018;--warn-fg:#ffe08a;}
-  .ic{filter:drop-shadow(0 0 .5px rgba(255,255,255,.95)) drop-shadow(0 0 1.2px rgba(255,255,255,.35))}
-}
+/* data-dark is set before first paint from the Appearance setting (System / Light / Dark). */
+:root[data-dark="1"]{--bg:#141412;--fg:#f1ede4;--muted:#a59e90;--card:#1f1e1b;--line:#38352e;
+  --accent:#45b894;--accent-fg:#06120d;--danger:#ff8a80;--warn-bg:#3a3018;--warn-fg:#ffe08a;color-scheme:dark}
+:root[data-dark="1"] .ic{filter:drop-shadow(0 0 .5px rgba(255,255,255,.95)) drop-shadow(0 0 1.2px rgba(255,255,255,.35))}
+[data-accent="red"]{--accent:#b8432a}[data-accent="red"][data-dark="1"]{--accent:#ff8f6b}
+[data-accent="blue"]{--accent:#2b4fb3}[data-accent="blue"][data-dark="1"]{--accent:#86a6ff}
+[data-accent="purple"]{--accent:#6d3fb5}[data-accent="purple"][data-dark="1"]{--accent:#bb93ff}
+[data-accent="gold"]{--accent:#8a5f00}[data-accent="gold"][data-dark="1"]{--accent:#f5c13b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{min-height:100dvh;overscroll-behavior-y:none}
@@ -59,13 +71,18 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .live{display:flex;flex-direction:column;height:100dvh;max-width:640px;margin:0 auto}
 .live .bar .btn{padding:7px 9px;font-size:14px}
 .board{flex:1;overflow-y:auto;padding:4px 10px 10px;overscroll-behavior:contain}
-.brow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:7px 0;display:flex;gap:6px;align-items:flex-start;cursor:pointer}
-.brow .sents{flex:1;min-width:0}
-.sent{margin:1px 0;line-height:2}
-.bi{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:1px 6px 1px 3px;margin:1px 1px;display:inline-flex;align-items:center;gap:4px;font-size:15px;vertical-align:middle}
-.edit-hint{font-size:13px;color:var(--muted);padding-top:6px;white-space:nowrap}
+.brow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;margin:5px 0;cursor:pointer}
+.brow.mine,.bt-row.mine{border-left:5px solid var(--accent)}
+.grid th.meh .pi{box-shadow:0 0 0 3px var(--accent)}
+.pbtn.me .nm::after{content:" ★";color:var(--accent)}
+.sent{margin:0;line-height:1.75;font-size:15px}
+.sent .pi{width:20px;height:20px;font-size:11px;margin-right:3px}
+.sent + .sent{border-top:1px dashed var(--line)}
+.bi{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 5px 0 2px;margin:1px 0;display:inline-flex;align-items:center;gap:3px;font-size:14px;vertical-align:middle;line-height:1.5}
 .empty{text-align:center;color:var(--muted);padding:30px 10px}
 .pad{border-top:1px solid var(--line);background:var(--card);padding:7px 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+.pad-handle{border:0;background:none;height:16px;margin:-6px 0 -2px;display:flex;align-items:center;justify-content:center;width:100%}
+.pad-handle i{display:block;width:44px;height:5px;border-radius:3px;background:var(--line)}
 .seg{display:flex;background:var(--bg);border-radius:12px;padding:3px;gap:3px}
 .seg button{flex:1;border:0;background:none;border-radius:9px;padding:8px 0;font-weight:700}
 .seg button.on{background:var(--accent);color:var(--accent-fg)}
@@ -87,7 +104,14 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .chip.off{opacity:.38}
 .chip .owed{position:absolute;top:-5px;right:-3px;background:var(--accent);color:var(--accent-fg);border-radius:9px;font-size:11px;padding:0 5px}
 .chips.wait .chip{opacity:.55}
+.chips-empty{height:62px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;border:1px dashed var(--line);border-radius:12px}
+.prompt .x{display:flex;gap:6px;margin-left:auto}
+.prompt{flex-wrap:nowrap}
+.btn.mini{min-width:40px;min-height:34px;padding:4px 8px;font-size:17px;line-height:1}
 .actions{display:flex;gap:6px;align-items:center}
+.rep{display:inline-flex;align-items:center;gap:3px}.rep .pi{margin:0}
+.small-title{font-size:15px !important;color:var(--muted)}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;min-width:38px}
 .actions .btn{padding:8px 10px;font-size:14px;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qty{display:flex;margin-left:auto;background:var(--bg);border-radius:10px;padding:2px}
 .qty button{border:0;background:none;min-width:36px;height:36px;border-radius:8px;font-weight:700}
@@ -103,6 +127,39 @@ table.grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing
 .corner{font-size:10px;color:var(--muted);line-height:1.1}
 .legend{font-size:12px;color:var(--muted);text-align:center}
 
+.bigtable{max-width:900px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.bt-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.bt-head h1{flex:1;font-size:26px;margin:0}
+.bt-row{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:10px 0}
+.bt-who{font-size:24px}
+.bt-who .pi{width:30px;height:30px;font-size:15px;vertical-align:-6px}
+.bt-items{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:26px;font-weight:700;margin-top:4px}
+.about-head{display:flex;gap:14px;align-items:center;margin-top:12px}
+.about-head img{border-radius:12px;width:120px;height:auto;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.about-head h1{font-size:22px;margin:0}
+.about-head p{margin:4px 0}
+.card ul{margin:6px 0 0;padding-left:18px}.card li{margin:3px 0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:104px;border:1px solid var(--line);background:var(--card);border-radius:16px;font-weight:700;font-size:15px}
+.tile .glyph{font-size:30px;line-height:1}
+.tile.on{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.waffle-bg{position:fixed;inset:0;z-index:6}
+.waffle-menu{position:fixed;top:calc(56px + env(safe-area-inset-top));right:8px;z-index:7;display:grid;grid-template-columns:repeat(3,96px);gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.waffle-menu .tile{height:84px;font-size:12px;text-align:center;padding:4px}
+.waffle-menu .tile .glyph{font-size:24px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatch{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px 8px 8px;font-weight:650}
+.swatch i{width:26px;height:26px;border-radius:50%;background:var(--sw)}
+.swatch.on{box-shadow:inset 0 0 0 2px var(--sw);border-color:var(--sw)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.title{min-height:100dvh;background:radial-gradient(circle at 50% 30%,#22357a,#0d1533 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));cursor:pointer}
+.title .poster{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 230px);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.title .credit{font-size:15px;letter-spacing:.04em;opacity:.85;font-style:italic}
+.title-btns{display:flex;flex-direction:column;width:min(100%,360px)}
+.title-btns .btn{margin:4px 0}
+.title .btn:not(.primary){background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
+.title .btn.primary{background:#f5c13b;color:#1d1405}
+.title .ver{font-size:12px;opacity:.55}
 /* sheets, dialogs, toast */
 .sheet-bg,.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
 .sheet-panel{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;max-height:90dvh;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;z-index:21;padding:10px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.25)}
@@ -146,6 +203,8 @@ table.grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing
 .ent-meta .now{color:var(--fg);font-weight:650}
 .ent-meta .chg{color:var(--danger);font-weight:650}
 .ent-btns{display:flex;gap:6px;margin-top:6px}
+.ent.tap{cursor:pointer}
+.ent.open{background:var(--card);border-radius:10px}
 .ent.flash{animation:fl 1.6s}
 @keyframes fl{0%,40%{background:var(--warn-bg)}100%{background:transparent}}
 
@@ -155,6 +214,11 @@ table.grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing
 .tog .pi{width:30px;height:30px;font-size:15px;margin:0}
 .tog.on{border-color:var(--pc);box-shadow:inset 0 0 0 2px var(--pc)}
 .tog .ck{margin-left:auto;font-size:20px;color:var(--pc)}
+.seat{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:13px;background:var(--pc);color:#fff;font-size:14px;font-weight:800}
+.seatrow{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 8px;margin:6px 0}
+.seatrow .seat{background:var(--fg);color:var(--bg);min-width:24px;height:24px;font-size:13px}
+.seatrow .nm{flex:1;font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seatrow .btn{min-width:38px;min-height:38px}
 .switch{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left}
 .switch .sw{margin-left:auto;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:0 0 auto}
 .switch .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
@@ -469,7 +533,8 @@ const SRC = { pad: "pad", repeat: "repeat", "edit sheet": "edit sheet", "paid al
 /* ---------- state ---------- */
 function freshState() {
   return { app: "bean-game-tracker", version: 1, roster: clone(Core.DEFAULT_ROSTER), items: clone(Core.DEFAULT_ITEMS),
-    games: [], currentGameId: null, lastExportSaved: 0, prefs: { view: "list" } };
+    games: [], currentGameId: null, lastExportSaved: 0,
+    prefs: { view: "list", theme: "system", accent: "teal", keepAwake: true, fullscreen: true, vibrate: true, me: null } };
 }
 function normalize(s) {
   const f = freshState();
@@ -520,6 +585,12 @@ function shade(hex, amt) {
   const f = (c) => Math.max(0, Math.min(255, Math.round(amt < 0 ? c * (1 + amt) : c + (255 - c) * amt)));
   return "#" + [n >> 16 & 255, n >> 8 & 255, n & 255].map(f).map((x) => x.toString(16).padStart(2, "0")).join("");
 }
+const UI_ICON = {
+  grid: `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg>`,
+  list: `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><rect x="2" y="3" width="16" height="3" rx="1.5"/><rect x="2" y="8.5" width="16" height="3" rx="1.5"/><rect x="2" y="14" width="16" height="3" rx="1.5"/></svg>`,
+  table: `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7V3h4M14 3h4v4M18 13v4h-4M6 17H2v-4"/></svg>`,
+  waffle: `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="currentColor">${[3, 11, 19].map((y) => [3, 11, 19].map((x) => `<circle cx="${x}" cy="${y}" r="2.4"/>`).join("")).join("")}</svg>`,
+};
 const BEAN = "M4 17C4 10.5 8.5 7.6 12.6 8.6C14.6 9.1 15.6 11 17.6 10.8C19.2 10.6 20 8.4 22.6 8.6C26.2 9 28 12 28 16.6C28 22.6 22.8 26 16 26C9.4 26 4 23.2 4 17Z";
 function coinSVG(cx, cy, r) {
   return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#f4c430" stroke="#946a00" stroke-width="1.5"/>` +
@@ -575,23 +646,51 @@ function route() {
   return { parts: path.split("/").filter(Boolean), q: new URLSearchParams(qs || "") };
 }
 const go = (h) => { if (location.hash === "#" + h) render(); else location.hash = h; };
-window.addEventListener("hashchange", () => { ui.sheet = null; render(); });
+window.addEventListener("hashchange", () => { ui.sheet = null; ui.waffle = false; render(); });
 
+// Title screen shows on a fresh launch (no deep link). Its tap is also the gesture that allows full screen.
+let showTitle = !location.hash || location.hash === "#" || location.hash === "#/";
+function viewTitle() {
+  const cur = curGame();
+  setApp(`<div class="title" data-act="titleGo" data-h="/">
+    <h1 class="vh">Bean Game Tracker</h1><p class="vh">Where family gets cutthroat...</p>
+    <img class="poster" src="images/title.jpg" alt="The Bean Game Tracker. Where family gets cutthroat..." width="900" height="1350">
+    <div class="credit">Coded by whathappened?</div>
+    <div class="title-btns">${cur ? `<button class="btn big primary" data-act="titleGo" data-h="/play">Continue game</button>` : ""}
+      <button class="btn big ${cur ? "" : "primary"}" data-act="titleGo" data-h="/">${cur ? "Menu" : "Start"}</button></div>
+    <div class="ver">v${APP_VERSION}</div>
+  </div>`);
+}
 function render() {
   const { parts, q } = route();
+  if (showTitle) { document.body.dataset.view = "title"; viewTitle(); syncWakeLock(); return; }
   const v = parts[0] || "";
   document.body.dataset.view = v;
   if (v === "new") viewNew();
   else if (v === "play") viewLive();
   else if (v === "trades") viewTrades(parts[1], q);
+  else if (v === "table") viewTable();
   else if (v === "end") viewEnd();
   else if (v === "games") viewGames();
   else if (v === "g") viewDetail(parts[1]);
-  else if (v === "settings") viewSettings();
+  else if (v === "settings") viewSettings(parts[1]);
   else viewHome();
   renderSheet();
   positionToast();
+  syncWakeLock();
 }
+// Keep the screen on while a game screen is open (Screen Wake Lock API; re-acquired when the app comes back).
+let wakeLock = null, wakePending = false;
+async function syncWakeLock() {
+  const want = S.prefs.keepAwake && !!curGame() && ["play", "trades", "end", "table"].includes(route().parts[0]) && document.visibilityState === "visible";
+  if (want && !wakeLock && !wakePending && "wakeLock" in navigator) {
+    wakePending = true;
+    try { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); }
+    catch (e) { /* not allowed right now (battery saver, not visible) */ }
+    wakePending = false;
+  } else if (!want && wakeLock) { const w = wakeLock; wakeLock = null; w.release().catch(() => {}); }
+}
+document.addEventListener("visibilitychange", syncWakeLock);
 const setApp = (html) => { $("#app").innerHTML = html; };
 const bar = (title, back, right) =>
   `<header class="bar"><button class="back" data-act="nav" data-h="${back}" aria-label="Back">‹</button><h1>${title}</h1>${right || ""}</header>`;
@@ -658,7 +757,7 @@ const plainText = (g, e) => { const d = document.createElement("div"); d.innerHT
 function viewHome() {
   const cur = curGame();
   const saved = S.games.filter((g) => g.status === "saved").sort((a, b) => (b.ended || 0) - (a.ended || 0));
-  const appIcon = `<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1f6f5c"/><g transform="translate(16 16.5) scale(.8) translate(-16 -16.5)">${icon({ kind: "bean", color: "#d4573b" }, 32).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</g></svg>`;
+  const appIcon = `<img src="icons/icon.svg" width="48" height="48" alt="" style="border-radius:11px">`;
   setApp(`<div class="wrap">
     <div class="hero">${appIcon}<h1>Bean Game Tracker</h1></div>
     ${needsBackup() ? `<div class="banner"><span>${savedCount() - (S.lastExportSaved || 0)} games saved since your last backup.</span><button class="btn sm" data-act="export">Export backup</button></div>` : ""}
@@ -676,23 +775,28 @@ function gameCard(g) {
 }
 
 /* ---------- new game ---------- */
+// ui.ng.order is the seating order: the order players were tapped, adjustable with the arrows.
 function viewNew() {
   if (!ui.ng) {
     const last = S.games.slice().sort((a, b) => (b.started || 0) - (a.started || 0))[0];
-    ui.ng = { sel: new Set(last ? last.players.filter((p) => S.roster.some((r) => r.id === p)) : []), guests: [], exp: null };
+    ui.ng = { order: last ? last.players.filter((p) => S.roster.some((r) => r.id === p)) : [], guests: [] };
   }
-  const n = ui.ng.sel.size + ui.ng.guests.length;
-  const exp = ui.ng.exp == null ? n >= 6 : ui.ng.exp;
+  const ng = ui.ng;
+  const person = (id) => S.roster.find((p) => p.id === id) || ng.guests.find((p) => p.id === id);
+  const n = ng.order.length;
   setApp(`${bar("New game", "/")}<div class="wrap">
     <h2>Players (${n})</h2>
-    <div class="tgrid">${S.roster.map((p) => { const on = ui.ng.sel.has(p.id);
-      return `<button class="tog ${on ? "on" : ""}" style="--pc:${esc(p.color)}" data-act="ngToggle" data-id="${p.id}">${badge(p)}${esc(p.name)}<span class="ck">${on ? "✓" : ""}</span></button>`; }).join("")}
-      ${ui.ng.guests.map((p, i) => `<button class="tog on" style="--pc:${esc(p.color)}" data-act="ngGuestRm" data-i="${i}">${badge(p)}${esc(p.name)} <span class="muted small">guest</span><span class="ck">✕</span></button>`).join("")}
+    <p class="small muted" style="margin-top:0">Tap players in the order they sit around the table.</p>
+    <div class="tgrid">${S.roster.map((p) => { const seat = ng.order.indexOf(p.id) + 1;
+      return `<button class="tog ${seat ? "on" : ""}" style="--pc:${esc(p.color)}" data-act="ngToggle" data-id="${p.id}">${badge(p)}${esc(p.name)}<span class="ck">${seat ? `<span class="seat">${seat}</span>` : ""}</span></button>`; }).join("")}
     </div>
     <div class="addrow"><input class="in" id="guestName" placeholder="Guest name" maxlength="20" autocomplete="off"><button class="btn" data-act="ngGuestAdd">Add guest</button></div>
-    <h2>Beans</h2>
-    <button class="switch ${exp ? "on" : ""}" data-act="ngExp"><span><b>Expansion beans</b><br><span class="small muted">Adds ${["cocoa", "wax", "coffee"].map((id) => itemHTML(null, id, null, 20)).join(" ")}</span></span><span class="sw"></span></button>
-    <p class="small muted">${n < 3 ? "Pick at least 3 players." : n > 7 ? "At most 7 players." : "Ready."} Expansion beans switch on by default for 6 or 7 players.</p>
+    ${n ? `<h2>Seating order</h2>${ng.order.map((id, i) => { const p = person(id);
+      return `<div class="seatrow"><span class="seat" style="--pc:${esc(p.color)}">${i + 1}</span>${badge(p)}<span class="nm">${esc(p.name)}${p.guest ? ' <span class="muted small">guest</span>' : ""}</span>
+        <button class="btn sm" data-act="ngMove" data-i="${i}" data-d="-1" ${i ? "" : "disabled"} aria-label="Move up">↑</button>
+        <button class="btn sm" data-act="ngMove" data-i="${i}" data-d="1" ${i < n - 1 ? "" : "disabled"} aria-label="Move down">↓</button>
+        <button class="btn sm danger" data-act="ngRemove" data-id="${id}" aria-label="Remove">✕</button></div>`; }).join("")}` : ""}
+    <p class="small muted">${n < 3 ? "Pick at least 3 players." : n > 7 ? "At most 7 players." : "Ready."} Every game includes the expansion beans.</p>
     <button class="btn big primary" data-act="ngStart" ${n >= 3 && n <= 7 ? "" : "disabled"}>Start game</button>
   </div>`);
 }
@@ -700,13 +804,15 @@ function addGuest() {
   const inp = $("#guestName");
   const name = inp && inp.value.trim();
   if (!name) { toast("Type a guest name first"); return; }
-  const used = new Set([...S.roster.filter((p) => ui.ng.sel.has(p.id)).map((p) => p.color), ...ui.ng.guests.map((p) => p.color)]);
+  const used = new Set([...S.roster.filter((p) => ui.ng.order.includes(p.id)).map((p) => p.color), ...ui.ng.guests.map((p) => p.color)]);
   const color = PALETTE.find((c) => !used.has(c)) || PALETTE[ui.ng.guests.length % PALETTE.length];
-  ui.ng.guests.push({ id: Core.uid("guest"), name, initial: name[0].toUpperCase(), color, guest: true, nicknames: [] });
+  const gst = { id: Core.uid("guest"), name, initial: name[0].toUpperCase(), color, guest: true, nicknames: [] };
+  ui.ng.guests.push(gst);
+  ui.ng.order.push(gst.id);
   render();
 }
 async function startGame() {
-  const n = ui.ng.sel.size + ui.ng.guests.length;
+  const n = ui.ng.order.length;
   if (n < 3 || n > 7) return;
   const cur = curGame();
   if (cur && cur.entries.length) {
@@ -714,16 +820,15 @@ async function startGame() {
       [{ label: "Cancel", value: false }, { label: "Start new", value: true, primary: true }]);
     if (!ok) return;
   }
-  const exp = ui.ng.exp == null ? n >= 6 : ui.ng.exp;
-  const roster = S.roster.filter((p) => ui.ng.sel.has(p.id));
   const people = {};
-  [...roster, ...ui.ng.guests].forEach((p) => { people[p.id] = { name: p.name, initial: p.initial, color: p.color, guest: !!p.guest }; });
-  const g = { id: Core.uid("g"), started: now(), ended: null, players: [...roster.map((p) => p.id), ...ui.ng.guests.map((p) => p.id)],
-    people, items: clone(S.items.filter((i) => !i.exp || exp)), expansion: exp, status: "open", entries: [], points: {} };
+  ui.ng.order.forEach((id) => { const p = S.roster.find((r) => r.id === id) || ui.ng.guests.find((x) => x.id === id);
+    people[id] = { name: p.name, initial: p.initial, color: p.color, guest: !!p.guest }; });
+  const g = { id: Core.uid("g"), started: now(), ended: null, players: ui.ng.order.slice(),
+    people, items: clone(S.items), expansion: true, status: "open", entries: [], points: {} };
   S.games.push(g);
   S.currentGameId = g.id;
   persist();
-  ui.ng = null; ui.from = ui.to = null; ui.mode = "owe"; ui.qty = 1;
+  ui.ng = null; ui.from = ui.to = null; ui.kept = false; ui.mode = "owe"; ui.qty = 1; ui.padMin = false;
   go("/play");
 }
 
@@ -741,8 +846,9 @@ function viewLive() {
   const st = oldBoard ? oldBoard.scrollTop : 0, sl = oldChips ? oldChips.scrollLeft : 0;
   const grid = S.prefs.view === "grid";
   setApp(`<div class="live">
-    <header class="bar"><button class="back" data-act="nav" data-h="/" aria-label="Home">‹</button><h1>${g.players.length} players · ${tfmt(g.started)}</h1>
-      <button class="btn" data-act="toggleView">${grid ? "List" : "Grid"}</button>
+    <header class="bar"><button class="back" data-act="nav" data-h="/" aria-label="Home">‹</button><h1 class="small-title">${tfmt(g.started)}</h1>
+      <button class="btn icon-btn" data-act="toggleView" aria-label="${grid ? "Show as list" : "Show as grid"}">${grid ? UI_ICON.list : UI_ICON.grid}</button>
+      <button class="btn icon-btn" data-act="nav" data-h="/table" aria-label="Show the table in big text">${UI_ICON.table}</button>
       <button class="btn" data-act="nav" data-h="/trades/${g.id}">History</button>
       <button class="btn primary" data-act="nav" data-h="/end">End</button></header>
     <div class="board">${grid ? gridHTML(g, board) : listHTML(g, board)}</div>
@@ -763,20 +869,42 @@ function listHTML(g, board) {
     pairs.get(k).list.push(d);
   }
   const itemIdx = (id) => { const i = g.items.findIndex((x) => x.id === id); return i < 0 ? 99 : i; };
-  return [...pairs.values()].sort((x, y) => ordIdx(g, x.a) - ordIdx(g, y.a) || ordIdx(g, x.b) - ordIdx(g, y.b)).map((p) => {
+  const me = S.prefs.me;
+  const mine = (p) => (me && (p.a === me || p.b === me) ? 0 : 1);
+  return [...pairs.values()].sort((x, y) => mine(x) - mine(y) || ordIdx(g, x.a) - ordIdx(g, y.a) || ordIdx(g, x.b) - ordIdx(g, y.b)).map((p) => {
     const sents = [[p.a, p.b], [p.b, p.a]].map(([f, t]) => {
       const its = p.list.filter((d) => d.from === f && d.to === t).sort((x, y) => itemIdx(x.item) - itemIdx(y.item));
       if (!its.length) return "";
       return `<div class="sent">${pname(g, f)} owes ${pname(g, t)}: ${its.map((d) =>
-        `<button class="bi" data-act="itemHist" data-a="${f}" data-b="${t}" data-item="${esc(d.item)}" title="Where did this come from?">${icon(IT(g, d.item), 22)}${fmt(d.count)} ${esc(IT(g, d.item).name)}</button>`).join(", ")}</div>`;
+        `<button class="bi" data-act="itemHist" data-a="${f}" data-b="${t}" data-item="${esc(d.item)}" title="Where did this come from?">${icon(IT(g, d.item), 20)}${fmt(d.count)} ${esc(IT(g, d.item).name)}</button>`).join(" ")}</div>`;
     }).join("");
-    return `<div class="brow" data-act="pair" data-a="${p.a}" data-b="${p.b}"><div class="sents">${sents}</div><span class="edit-hint">Edit ›</span></div>`;
+    return `<div class="brow ${mine(p) ? "" : "mine"}" data-act="pair" data-a="${p.a}" data-b="${p.b}">${sents}</div>`;
   }).join("") + `<div class="legend">Tap an item to see where it came from. Tap a row to edit a deal.</div>`;
+}
+// Big-text board for showing everyone at the table.
+function viewTable() {
+  const g = curGame();
+  if (!g) { go("/"); return; }
+  const ds = Core.debts(Core.computeBoard(g.entries));
+  const itemIdx = (id) => { const i = g.items.findIndex((x) => x.id === id); return i < 0 ? 99 : i; };
+  const groups = new Map();
+  ds.sort((a, b) => ordIdx(g, a.from) - ordIdx(g, b.from) || ordIdx(g, a.to) - ordIdx(g, b.to) || itemIdx(a.item) - itemIdx(b.item))
+    .forEach((d) => { const k = d.from + "|" + d.to; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(d); });
+  const me = S.prefs.me;
+  setApp(`<div class="bigtable">
+    <div class="bt-head"><h1>Who owes whom</h1><button class="btn" data-act="nav" data-h="/play">Close</button></div>
+    ${groups.size ? [...groups.values()].map((list) => { const d0 = list[0];
+      return `<div class="bt-row ${me && (d0.from === me || d0.to === me) ? "mine" : ""}"><div class="bt-who">${pname(g, d0.from)} owes ${pname(g, d0.to)}</div>
+        <div class="bt-items">${list.map((d) => `<span class="itm">${icon(IT(g, d.item), 34)}${fmt(d.count)} ${esc(IT(g, d.item).name)}</span>`).join("")}</div></div>`; }).join("")
+      : `<div class="empty" style="font-size:22px">Nobody owes anybody. Everyone is even.</div>`}
+    <p class="muted" style="text-align:center">${tfmt(Date.now())} · ${g.players.map((p) => esc(P(g, p).name)).join(", ")}</p>
+  </div>`);
 }
 function gridHTML(g, board) {
   const pl = g.players;
-  const head = `<tr><th class="corner">owes ↓→</th>${pl.map((c) => `<th>${badge(P(g, c))}</th>`).join("")}</tr>`;
-  const body = pl.map((r) => `<tr><th>${badge(P(g, r))}</th>${pl.map((c) => {
+  const me = S.prefs.me;
+  const head = `<tr><th class="corner">owes ↓→</th>${pl.map((c) => `<th class="${c === me ? "meh" : ""}">${badge(P(g, c))}</th>`).join("")}</tr>`;
+  const body = pl.map((r) => `<tr><th class="${r === me ? "meh" : ""}">${badge(P(g, r))}</th>${pl.map((c) => {
     if (r === c) return `<td class="self"></td>`;
     const items = [...Core.pairOwed(board, r, c)].filter(([, v]) => v > Core.EPS);
     if (!items.length) return `<td class="zero" data-act="pair" data-a="${r}" data-b="${c}"></td>`;
@@ -793,28 +921,31 @@ function padHTML(g, board) {
   let prompt;
   if (!ui.from) prompt = ui.mode === "owe" ? "Who owes?" : ui.mode === "paid" ? "Who paid?" : "Tap two players to clear everything between them";
   else if (!ui.to) prompt = `${pname(g, ui.from)} ${verb} … whom?`;
-  else prompt = `${pname(g, ui.from)} ${verb} ${pname(g, ui.to)} ${qtyLbl} … what?`;
+  else prompt = `${pname(g, ui.from)} ${verb} ${pname(g, ui.to)} ${qtyLbl} … what${ui.kept ? " else" : ""}?`;
   const players = g.players.map((pid) => {
     const p = P(g, pid);
     const cls = pid === ui.from ? "from" : pid === ui.to ? "to" : "";
     const dis = ui.from && !ui.to && pid === ui.from;
-    return `<button class="pbtn ${cls}" style="--pc:${esc(p.color)}" data-act="pl" data-id="${pid}" ${dis ? "disabled" : ""}><span class="pi">${esc(p.initial)}</span><span class="nm">${esc(p.name)}</span></button>`;
+    return `<button class="pbtn ${cls} ${pid === S.prefs.me ? "me" : ""}" style="--pc:${esc(p.color)}" data-act="pl" data-id="${pid}" ${dis ? "disabled" : ""}><span class="pi">${esc(p.initial)}</span><span class="nm">${esc(p.name)}</span></button>`;
   }).join("");
   const ready = ui.from && ui.to;
-  const chips = ui.mode === "even" ? "" : `<div class="chips ${ready ? "" : "wait"}">${chipOrder(g).map((it) => {
-    let extra = "", off = "";
-    if (ui.mode === "paid" && ready) {
-      const o = Core.owedOf(board, ui.from, ui.to, it.id);
-      if (o > Core.EPS) extra = `<span class="owed">${fmt(o)}</span>`; else off = "off";
-    }
-    return `<button class="chip ${off}" data-act="item" data-id="${esc(it.id)}">${icon(it, 28)}<span>${esc(it.name)}</span>${extra}</button>`;
-  }).join("")}</div>`;
+  let chipList = chipOrder(g), owedMap = null;
+  if (ui.mode === "paid" && ready) {
+    owedMap = Core.pairOwed(board, ui.from, ui.to);
+    chipList = chipList.filter((it) => (owedMap.get(it.id) || 0) > Core.EPS).sort((a, b) => owedMap.get(b.id) - owedMap.get(a.id));
+  }
+  const chips = ui.mode === "even" ? "" : owedMap && !chipList.length
+    ? `<div class="chips-empty">${esc(P(g, ui.from).name)} doesn't owe ${esc(P(g, ui.to).name)} anything.</div>`
+    : `<div class="chips ${ready ? "" : "wait"}">${chipList.map((it) =>
+      `<button class="chip" data-act="item" data-id="${esc(it.id)}">${icon(it, 28)}<span>${esc(it.name)}</span>${owedMap ? `<span class="owed">${fmt(owedMap.get(it.id))}</span>` : ""}</button>`).join("")}</div>`;
   const last = lastPadEntry(g);
-  return `<div class="seg">${["owe", "paid", "even"].map((m) => `<button class="${ui.mode === m ? "on" : ""}" data-act="mode" data-m="${m}">${{ owe: "Owes", paid: "Paid", even: "Even" }[m]}</button>`).join("")}</div>
-    <div class="prompt">${prompt}${ui.from ? `<button class="btn sm x" data-act="clearSel">Clear</button>` : ""}</div>
+  const handle = `<button class="pad-handle" data-act="padToggle" aria-label="${ui.padMin ? "Show the full pad" : "Shrink the pad"}"><i></i></button>`;
+  if (ui.padMin) return handle + `<div class="players ${cols > 3 && n > 4 ? "tight" : ""}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${players}</div>`;
+  return handle + `<div class="seg">${["owe", "paid", "even"].map((m) => `<button class="${ui.mode === m ? "on" : ""}" data-act="mode" data-m="${m}">${{ owe: "Owes", paid: "Paid", even: "Even" }[m]}</button>`).join("")}</div>
+    <div class="prompt">${prompt}<span class="x">${ui.from && ui.to ? `<button class="btn sm mini" data-act="swap" aria-label="Swap who owes whom">⇄</button>` : ""}${ui.from ? `<button class="btn sm mini" data-act="clearSel" aria-label="Clear">✕</button>` : ""}</span></div>
     <div class="players ${cols > 3 && n > 4 ? "tight" : ""}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${players}</div>
     ${chips}
-    <div class="actions"><button class="btn" data-act="repeat" ${last ? "" : "disabled"}>↻ ${last ? "Repeat: " + esc(repeatLabel(g, last)) : "Repeat last"}</button>
+    <div class="actions"><button class="btn" data-act="repeat" ${last ? "" : "disabled"}>${last ? `<span class="rep">↻ ${repeatLabel(g, last)}</span>` : "↻ Repeat last"}</button>
       ${ui.mode === "even" ? "" : `<div class="qty">${[0.25, 0.5, 1, 2, 3].map((q) => `<button class="${ui.qty === q ? "on" : ""}" data-act="qty" data-q="${q}" aria-label="Quantity ${q}">${{ 0.25: "¼", 0.5: "½" }[q] || q}</button>`).join("")}</div>`}</div>`;
 }
 function lastPadEntry(g) {
@@ -825,20 +956,41 @@ function lastPadEntry(g) {
   return null;
 }
 function repeatLabel(g, e) {
-  const F = P(g, e.from).initial, T = P(g, e.to).initial;
-  if (e.type === "even") return `${F}=${T} even`;
-  return `${F}${e.type === "paid" ? " paid " : "→"}${T} ${fmt(e.count)} ${IT(g, e.item).name}`;
+  const F = badge(P(g, e.from)), T = badge(P(g, e.to));
+  if (e.type === "even") return `${F}=${T}`;
+  return `${F}${e.type === "paid" ? "paid" : "→"}${T}${icon(IT(g, e.item), 20)}${fmt(e.count)}`;
 }
 async function commit(g, list, source) {
   const batch = list.length > 1 ? Core.uid("b") : null;
   const t = now();
   const made = list.map((f) => Core.addEntry(g, Object.assign({ source }, f, batch ? { batch } : {}), t));
   persist();
-  ui.from = ui.to = null; ui.qty = 1;
+  buzz();
+  ui.qty = 1;
+  const keep = source === "pad" && list.length === 1 && list[0].type !== "even" &&
+    (list[0].type === "owe" || Core.pairOwed(Core.computeBoard(g.entries), list[0].from, list[0].to).size > 0);
+  if (keep) keepPair(); else { ui.from = ui.to = null; ui.kept = false; }
   render();
   const msg = made.length === 1 ? entryText(g, made[0]) : `Saved ${made.length} changes`;
   toast(msg, made.map((e) => e.id));
   return made;
+}
+// Full screen: installed apps get it from the manifest; in a browser tab we ask on a tap (title screen, Start game).
+const runningFull = () => matchMedia("(display-mode: fullscreen)").matches || !!document.fullscreenElement;
+function enterFull() {
+  if (!S.prefs.fullscreen || runningFull() || !document.fullscreenEnabled) return;
+  document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+}
+function exitFull() { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+// Short vibration on save. Android browsers only; iPhones ignore it.
+function buzz() { if (S.prefs.vibrate && navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} } }
+// After a pad save the pair stays selected for the next item of the same trade,
+// until another player is tapped, Clear, a mode switch, or 20 s without a tap.
+let pairTimer;
+function keepPair() {
+  ui.kept = true;
+  clearTimeout(pairTimer);
+  pairTimer = setTimeout(() => { if (ui.kept) { ui.from = ui.to = null; ui.kept = false; if (route().parts[0] === "play") render(); } }, 20000);
 }
 async function logItem(itemId) {
   const g = curGame();
@@ -975,8 +1127,9 @@ function entriesHTML(g, f, canEdit) {
     if (e.status === "deleted") meta.push(`<span class="chg">deleted ${tfmt(e.changedAt)}</span>`);
     if (e.status === "replaced") meta.push(`<span class="chg">edited ${tfmt(e.changedAt)}</span>, <a href="#" data-act="jump" data-id="${e.replacedBy}">see new entry</a>`);
     if (!active) meta.push("not counted");
-    const btns = active && editable ? `<div class="ent-btns"><button class="btn sm" data-act="editEnt" data-id="${e.id}">Edit</button><button class="btn sm danger" data-act="delEnt" data-id="${e.id}">Delete</button></div>` : "";
-    return `<div class="ent ${active ? "" : "gone"}" id="e-${e.id}"><div class="ent-time">${tfmt(e.time)}</div><div class="ent-main"><div class="ent-text">${entryText(g, e, t)}</div><div class="ent-meta">${meta.join(" · ")}</div>${btns}</div></div>`;
+    const canTap = active && editable;
+    const btns = canTap && ui.openEnt === e.id ? `<div class="ent-btns"><button class="btn sm" data-act="editEnt" data-id="${e.id}">Edit</button><button class="btn sm danger" data-act="delEnt" data-id="${e.id}">Delete</button></div>` : "";
+    return `<div class="ent ${active ? "" : "gone"} ${canTap ? "tap" : ""} ${ui.openEnt === e.id ? "open" : ""}" id="e-${e.id}" ${canTap ? `data-act="entToggle" data-id="${e.id}"` : ""}><div class="ent-time">${tfmt(e.time)}</div><div class="ent-main"><div class="ent-text">${entryText(g, e, t)}</div><div class="ent-meta">${meta.join(" · ")}</div>${btns}</div></div>`;
   }).join("");
 }
 function viewTrades(gid, q) {
@@ -992,7 +1145,7 @@ function viewTrades(gid, q) {
       <select data-f="item" aria-label="Item">${opt("", "All items", f.item)}${g.items.map((it) => opt(it.id, it.name, f.item)).join("")}</select>
     </div>
     ${f.item || f.p ? `<p class="small muted">Showing ${f.p ? esc(P(g, f.p).name) : ""}${f.w ? " and " + esc(P(g, f.w).name) : ""}${f.item ? " · " + itemHTML(g, f.item, null, 18) + " (and evens)" : ""} <a href="#/trades/${g.id}">clear filters</a></p>` : ""}
-    ${g.status !== "open" ? `<p class="small muted">Saved game: reopen it from History to edit entries.</p>` : ""}
+    <p class="small muted">${g.status !== "open" ? "Saved game: reopen it from History to edit entries." : "Tap an entry to edit or delete it."}</p>
     ${entriesHTML(g, f, true)}
   </div>`);
 }
@@ -1040,7 +1193,7 @@ function viewDetail(id) {
   const rows = g.result || Core.scoreGame(g);
   const open = g.status === "open";
   setApp(`${bar(dfmt(g.started), "/games")}<div class="wrap">
-    <p class="small muted">${open ? "In progress" : `Saved ${tfmt(g.ended)}`} · started ${tfmt(g.started)} · ${g.entries.length} log entries${g.expansion ? " · expansion beans" : ""}</p>
+    <p class="small muted">${open ? "In progress" : `Saved ${tfmt(g.ended)}`} · started ${tfmt(g.started)} · ${g.entries.length} log entries</p>
     ${open ? `<p class="small muted">Scores below use the points entered so far.</p>` : ""}
     ${resultsHTML(g, rows)}
     <div class="row2"><button class="btn" data-act="nav" data-h="/trades/${g.id}">Trade history</button>
@@ -1049,28 +1202,122 @@ function viewDetail(id) {
 }
 
 /* ---------- settings ---------- */
-function viewSettings() {
-  const share = !!(navigator.canShare && window.File);
-  setApp(`${bar("Settings", "/")}<div class="wrap">
-    <h2>Roster</h2>
+const APP_VERSION = "1.1";
+// Newest first. Add an entry (and bump APP_VERSION and VERSION in sw.js) with every release.
+const CHANGELOG = [
+  { v: "1.1", date: "Dec 10, 2026", changes: [
+    "Title screen with the Bean Game Tracker artwork and a new crowned-bean app icon",
+    "Runs full screen and keeps the screen on during a game (both can be turned off in Settings → Gameplay)",
+    "Expansion beans (Cocoa, Wax, Coffee) are always included",
+    "After a save the same pair stays selected, so a multi-item trade is one tap per item",
+    "Swap button for when debtor and creditor were tapped the wrong way round",
+    "Paid mode shows only what is owed, largest first",
+    "Smaller board rows, and a pad you can shrink to just the player buttons",
+    "Big-text \"show the table\" view",
+    "Seating order on New game: tap players in the order they sit; the pad follows it",
+    "Mark yourself in Settings → Players to pin your owes to the top",
+    "Short vibration on save (Android)",
+    "Trade history: tap an entry to edit or delete it",
+    "Settings split into sections with a quick-jump menu; new Appearance section (theme, accent color, board style)",
+    "This About page with the version history",
+  ] },
+  { v: "1.0", date: "Dec 10, 2026", changes: [
+    "First release: live owes board and list/grid views, one-thumb entry pad, edit sheet for deals",
+    "Append-only trade history with undo, delete and edit, filters by player, pair and item",
+    "End-of-game scoring, saved games, JSON backup, works offline and installs to the home screen",
+  ] },
+];
+function aboutHTML() {
+  return `<div class="about-head"><img src="images/title.jpg" alt="The Bean Game Tracker artwork" width="120" height="180">
+    <div><h1>Bean Game Tracker</h1><p class="muted"><i>Where family gets cutthroat...</i></p><p>Version <b>${APP_VERSION}</b></p><p class="small muted">Coded by whathappened?</p></div></div>
+    <h2>Version history</h2>
+    ${CHANGELOG.map((r) => `<div class="card"><b>v${r.v}</b> <span class="muted small">${r.date}</span><ul class="small">${r.changes.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>`).join("")}`;
+}
+const GLYPH = {
+  players: () => `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="11" cy="11" r="5" fill="#7048e8"/><path d="M2 27c0-6 4-9 9-9s9 3 9 9Z" fill="#7048e8"/><circle cx="22" cy="12" r="4.5" fill="#0c8599"/><path d="M14 27c.5-5 4-8 8-8s8 3 8 8Z" fill="#0c8599"/></svg>`,
+  items: () => icon(IT(null, "red"), 30),
+  appearance: () => `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#f4c430"/><path d="M16 3a13 13 0 0 0 0 26Z" fill="#1d1b17"/><circle cx="16" cy="16" r="13" fill="none" stroke="#946a00" stroke-width="1.5"/></svg>`,
+  gameplay: () => `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="6" fill="#fbf6ea" stroke="#6f6553" stroke-width="2"/>${[[10, 10], [22, 10], [16, 16], [10, 22], [22, 22]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="#b0182a"/>`).join("")}</svg>`,
+  backup: () => `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 4v15M9 13l7 7 7-7" stroke="#2b4fb3" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 21v5h22v-5" stroke="#6f685c" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  about: () => `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#1f6f5c"/><circle cx="16" cy="10" r="2.2" fill="#fff"/><rect x="14" y="14" width="4" height="11" rx="2" fill="#fff"/></svg>`,
+};
+const SETTINGS = [
+  { id: "players", label: "Players", glyph: "players" },
+  { id: "items", label: "Items & values", glyph: "items" },
+  { id: "appearance", label: "Appearance", glyph: "appearance" },
+  { id: "gameplay", label: "Gameplay", glyph: "gameplay" },
+  { id: "backup", label: "Backup", glyph: "backup" },
+  { id: "about", label: "About", glyph: "about" },
+];
+const ACCENTS = [
+  { id: "teal", label: "Teal", light: "#1f6f5c", dark: "#45b894" },
+  { id: "red", label: "Bean red", light: "#b8432a", dark: "#ff8f6b" },
+  { id: "blue", label: "Royal blue", light: "#2b4fb3", dark: "#86a6ff" },
+  { id: "purple", label: "Purple", light: "#6d3fb5", dark: "#bb93ff" },
+  { id: "gold", label: "Crown gold", light: "#8a5f00", dark: "#f5c13b" },
+];
+const isDark = () => S.prefs.theme === "dark" || (S.prefs.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+function applyAppearance() {
+  const root = document.documentElement;
+  root.dataset.dark = isDark() ? "1" : "0";
+  root.dataset.accent = S.prefs.accent || "teal";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = isDark() ? "#141412" : "#f6f3ec";
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { applyAppearance(); render(); });
+
+const seg3 = (pref, options) => `<div class="seg">${options.map(([v, label]) =>
+  `<button class="${S.prefs[pref] === v ? "on" : ""}" data-act="setPref" data-pref="${pref}" data-v="${v}">${label}</button>`).join("")}</div>`;
+const toggleRow = (pref, title, note) => `<button class="switch ${S.prefs[pref] ? "on" : ""}" data-act="togglePref" data-pref="${pref}"><span><b>${title}</b>${note ? `<br><span class="small muted">${note}</span>` : ""}</span><span class="sw"></span></button>`;
+
+function viewSettings(section) {
+  const sec = SETTINGS.find((x) => x.id === section);
+  const waffle = `<button class="btn icon-btn" data-act="waffle" aria-label="Settings sections" aria-expanded="${ui.waffle ? "true" : "false"}">${UI_ICON.waffle}</button>`;
+  const menu = (cls) => `<div class="${cls}">${SETTINGS.map((x) =>
+    `<button class="tile ${x.id === section ? "on" : ""}" data-act="nav" data-h="/settings/${x.id}"><span class="glyph">${GLYPH[x.glyph]()}</span>${x.label}</button>`).join("")}</div>`;
+  const head = bar(sec ? sec.label : "Settings", sec ? "/settings" : "/", sec ? waffle : "") +
+    (ui.waffle && sec ? `<div class="waffle-bg" data-act="waffle"></div>${menu("waffle-menu")}` : "");
+  if (!sec) { setApp(`${head}<div class="wrap">${menu("tiles")}</div>`); return; }
+  let body = "";
+  if (sec.id === "players") {
+    body = `<p class="small muted">Color, name, initial and nicknames. Changes also update the game in progress.</p>
     ${S.roster.map((p) => `<div class="srow"><input type="color" value="${esc(p.color)}" data-set="r:${p.id}:color" aria-label="Color">
       <input class="in" value="${esc(p.name)}" data-set="r:${p.id}:name" aria-label="Name">
       <input class="in" maxlength="2" value="${esc(p.initial)}" data-set="r:${p.id}:initial" aria-label="Initial">
       <button class="btn sm danger" data-act="rmPlayer" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button>
       <input class="in nick" placeholder="Nicknames, comma separated" value="${esc(p.nicknames.join(", "))}" data-set="r:${p.id}:nicknames"></div>`).join("")}
     <div class="addrow"><input class="in" id="newPlayer" placeholder="New player name" maxlength="20"><button class="btn" data-act="addPlayer">Add</button></div>
-    <h2>Items and end-of-game values</h2>
-    <p class="small muted">Values are in coins (1 coin = 1 point). Changes apply to new games; each game keeps its own copy.</p>
+    <h2>This is me</h2>
+    <p class="small muted" style="margin-top:0">Your rows go to the top of the board with a colored edge, and your button gets a ★.</p>
+    <div class="pchoices"><button class="btn sm ${S.prefs.me ? "" : "primary"}" data-act="setMe" data-id="">Nobody</button>${S.roster.map((p) =>
+      `<button class="pbtn ${S.prefs.me === p.id ? "from" : ""}" style="--pc:${esc(p.color)}" data-act="setMe" data-id="${p.id}"><span class="pi">${esc(p.initial)}</span><span class="nm">${esc(p.name)}</span></button>`).join("")}</div>`;
+  } else if (sec.id === "items") {
+    body = `<p class="small muted">Values are in coins (1 coin = 1 point). Changes apply to new games; each game keeps its own copy.</p>
     ${S.items.map((it) => `<div class="irow">${icon(it, 28)}<input class="in" value="${esc(it.name)}" data-set="i:${esc(it.id)}:name" aria-label="Name">
       <input class="in" type="number" inputmode="decimal" step="0.25" min="0" value="${esc(it.value)}" data-set="i:${esc(it.id)}:value" aria-label="Value in coins">
-      <span class="ex">${it.custom ? `<input type="color" value="${esc(it.color)}" data-set="i:${esc(it.id)}:color" aria-label="Color"><button class="btn sm danger" data-act="rmItem" data-id="${esc(it.id)}" aria-label="Remove">✕</button>` : it.exp ? `<span class="tag">exp.</span>` : ""}</span></div>`).join("")}
+      <span class="ex">${it.custom ? `<input type="color" value="${esc(it.color)}" data-set="i:${esc(it.id)}:color" aria-label="Color"><button class="btn sm danger" data-act="rmItem" data-id="${esc(it.id)}" aria-label="Remove">✕</button>` : ""}</span></div>`).join("")}
     <div class="addrow"><input class="in" id="newItem" placeholder="Custom bean name" maxlength="20"><input type="color" id="newItemColor" value="#8a6bd1" style="width:48px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card)" aria-label="Bean color"><button class="btn" data-act="addItem">Add</button></div>
-    <button class="btn sm" data-act="resetItems">Reset items to defaults</button>
-    <h2>Backup</h2>
-    <p class="small muted">Everything lives only in this browser. ${savedCount()} saved games; the last export covered ${S.lastExportSaved || 0}.</p>
+    <button class="btn sm" data-act="resetItems">Reset items to defaults</button>`;
+  } else if (sec.id === "appearance") {
+    body = `<h2>Theme</h2>${seg3("theme", [["system", "System"], ["light", "Light"], ["dark", "Dark"]])}
+    <h2>Accent color</h2><div class="swatches">${ACCENTS.map((a) =>
+      `<button class="swatch ${S.prefs.accent === a.id ? "on" : ""}" data-act="setPref" data-pref="accent" data-v="${a.id}" style="--sw:${isDark() ? a.dark : a.light}" aria-label="${a.label}"><i></i><span>${a.label}</span></button>`).join("")}</div>
+    <h2>Board style</h2>${seg3("view", [["list", "List of sentences"], ["grid", "Player grid"]])}
+    <h2>Preview</h2><div class="card"><div class="sent">${pname(null, "collin")} owes ${pname(null, "bill")}: <span class="bi">${icon(IT(null, "coin"), 20)}1 3/4 coin</span> <span class="bi">${icon(IT(null, "red"), 20)}1 Red</span></div>
+      <button class="btn sm primary" style="margin-top:8px">Accent button</button></div>`;
+  } else if (sec.id === "gameplay") {
+    body = `${toggleRow("keepAwake", "Keep the screen on", "While a game is open, the phone won't dim or lock.")}
+    <div style="height:8px"></div>${toggleRow("fullscreen", "Full screen", "Hides the browser bars and status bar where the phone allows it. Installed to the home screen, the app always opens full screen on Android; on iPhone it opens without Safari's bars.")}
+    <div style="height:8px"></div>${toggleRow("vibrate", "Vibrate on save", "A short buzz when an owe is logged (Android only; iPhones don't allow it).")}`;
+  } else if (sec.id === "backup") {
+    const share = !!(navigator.canShare && window.File);
+    body = `<p class="small muted">Everything lives only in this browser. ${savedCount()} saved games; the last export covered ${S.lastExportSaved || 0}. You'll get a reminder every 5 saved games.</p>
     <div class="row2"><button class="btn primary" data-act="export">Export JSON</button>${share ? `<button class="btn" data-act="shareBackup">Share…</button>` : ""}<button class="btn" data-act="importClick">Import JSON</button></div>
-    <input type="file" id="importFile" accept="application/json,.json" hidden>
-  </div>`);
+    <input type="file" id="importFile" accept="application/json,.json" hidden>`;
+  } else if (sec.id === "about") {
+    body = aboutHTML();
+  }
+  setApp(`${head}<div class="wrap">${body}</div>`);
 }
 function syncOpenGames(p) {
   S.games.forEach((g) => { if (g.status === "open" && g.people[p.id]) Object.assign(g.people[p.id], { name: p.name, initial: p.initial, color: p.color }); });
@@ -1120,11 +1367,20 @@ async function remindBackup() {
 const A = {
   nav: (el) => go(el.dataset.h),
   toggleView: () => { S.prefs.view = S.prefs.view === "grid" ? "list" : "grid"; persist(); render(); },
-  mode: (el) => { ui.mode = el.dataset.m; ui.from = ui.to = null; ui.qty = 1; render(); },
-  clearSel: () => { ui.from = ui.to = null; render(); },
+  mode: (el) => { ui.mode = el.dataset.m; ui.from = ui.to = null; ui.kept = false; ui.qty = 1; render(); },
+  clearSel: () => { ui.from = ui.to = null; ui.kept = false; render(); },
+  titleGo: (el) => { showTitle = false; enterFull(); go(el.dataset.h); },
+  waffle: () => { ui.waffle = !ui.waffle; render(); },
+  setPref: (el) => { S.prefs[el.dataset.pref] = el.dataset.v; persist(); applyAppearance(); render(); },
+  togglePref: (el) => { const k = el.dataset.pref; S.prefs[k] = !S.prefs[k]; persist(); render(); if (k === "fullscreen" && !S.prefs[k]) exitFull(); },
+  setMe: (el) => { S.prefs.me = el.dataset.id || null; persist(); render(); },
+  entToggle: (el) => { ui.openEnt = ui.openEnt === el.dataset.id ? null : el.dataset.id; render(); },
+  padToggle: () => { ui.padMin = !ui.padMin; render(); },
+  swap: () => { [ui.from, ui.to] = [ui.to, ui.from]; render(); },
   qty: (el) => { ui.qty = +el.dataset.q; render(); },
   pl: (el) => {
     const id = el.dataset.id, g = curGame();
+    ui.kept = false; ui.padMin = false;
     if (!ui.from || (ui.from && ui.to)) { ui.from = id; ui.to = null; }
     else if (id !== ui.from) { ui.to = id; if (ui.mode === "even") { logEven(g); return; } }
     render();
@@ -1237,11 +1493,11 @@ const A = {
     S.currentGameId = g.id; persist(); go("/play");
   },
   continue: (el) => { S.currentGameId = el.dataset.id; persist(); go("/play"); },
-  ngToggle: (el) => { const s = ui.ng.sel; s.has(el.dataset.id) ? s.delete(el.dataset.id) : s.add(el.dataset.id); render(); },
+  ngToggle: (el) => { const o = ui.ng.order, i = o.indexOf(el.dataset.id); i >= 0 ? o.splice(i, 1) : o.push(el.dataset.id); render(); },
   ngGuestAdd: () => addGuest(),
-  ngGuestRm: (el) => { ui.ng.guests.splice(+el.dataset.i, 1); render(); },
-  ngExp: () => { const n = ui.ng.sel.size + ui.ng.guests.length; ui.ng.exp = !(ui.ng.exp == null ? n >= 6 : ui.ng.exp); render(); },
-  ngStart: () => startGame(),
+  ngRemove: (el) => { const id = el.dataset.id; ui.ng.order = ui.ng.order.filter((x) => x !== id); ui.ng.guests = ui.ng.guests.filter((x) => x.id !== id); render(); },
+  ngMove: (el) => { const o = ui.ng.order, i = +el.dataset.i, j = i + +el.dataset.d; [o[i], o[j]] = [o[j], o[i]]; render(); },
+  ngStart: () => { enterFull(); startGame(); },
   addPlayer: () => {
     const inp = $("#newPlayer"), name = inp.value.trim();
     if (!name) { toast("Type a name first"); return; }
@@ -1347,6 +1603,7 @@ document.addEventListener("touchend", (e) => {
   else if (parts[0] === "trades" && dx > 0) go(g && parts[1] === g.id ? "/play" : "/g/" + parts[1]);
 }, { passive: true });
 
+applyAppearance();
 render();
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));

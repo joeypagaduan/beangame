@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when you change any file so phones pick up the update.
-const VERSION = "beangame-v1";
+const VERSION = "beangame-v1.1";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const ASSETS = [
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
   "./icons/apple-touch-icon.png",
+  "./images/title.jpg",
 ];
 
 self.addEventListener("install", (event) => {
