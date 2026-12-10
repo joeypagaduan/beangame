@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when you change any file so phones pick up the update.
-const VERSION = "beangame-v1.1";
+const VERSION = "beangame-v1.2";
 const ASSETS = [
   "./",
   "./index.html",

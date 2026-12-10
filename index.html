@@ -54,6 +54,7 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .btn.danger{color:var(--danger)}
 .btn.wide{width:100%}
 .row2{display:flex;gap:8px}.row2>*{flex:1}
+.gcard{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
 .muted{color:var(--muted)}
 .small{font-size:13px}
@@ -160,6 +161,17 @@ table.grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing
 .title .btn:not(.primary){background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
 .title .btn.primary{background:#f5c13b;color:#1d1405}
 .title .ver{font-size:12px;opacity:.55}
+.first{text-align:center}
+.first .q{font-size:28px;margin:18px 0 4px}
+.firstgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;text-align:left}
+.firstgrid .tog{height:64px;font-size:18px}
+.winner{display:flex;justify-content:center;align-items:center;gap:16px;margin:28px 0 8px}
+.pi.big{width:84px;height:84px;font-size:40px;margin:0;background:var(--pc)}
+.congrats{font-size:26px;line-height:1.25;margin:10px 4px}
+.dicelist{text-align:left;margin:14px 0}
+.dicerow{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin:6px 0;font-weight:650}
+.dicerow .nm{flex:1}
+.dicerow.out{opacity:.4}
 /* sheets, dialogs, toast */
 .sheet-bg,.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
 .sheet-panel{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;max-height:90dvh;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;z-index:21;padding:10px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.25)}
@@ -534,7 +546,7 @@ const SRC = { pad: "pad", repeat: "repeat", "edit sheet": "edit sheet", "paid al
 function freshState() {
   return { app: "bean-game-tracker", version: 1, roster: clone(Core.DEFAULT_ROSTER), items: clone(Core.DEFAULT_ITEMS),
     games: [], currentGameId: null, lastExportSaved: 0,
-    prefs: { view: "list", theme: "system", accent: "teal", keepAwake: true, fullscreen: true, vibrate: true, me: null } };
+    prefs: { view: "list", theme: "system", accent: "teal", keepAwake: true, fullscreen: true, vibrate: true, poop: true, me: null } };
 }
 function normalize(s) {
   const f = freshState();
@@ -646,7 +658,7 @@ function route() {
   return { parts: path.split("/").filter(Boolean), q: new URLSearchParams(qs || "") };
 }
 const go = (h) => { if (location.hash === "#" + h) render(); else location.hash = h; };
-window.addEventListener("hashchange", () => { ui.sheet = null; ui.waffle = false; render(); });
+window.addEventListener("hashchange", () => { showTitle = false; ui.sheet = null; ui.waffle = false; render(); });
 
 // Title screen shows on a fresh launch (no deep link). Its tap is also the gesture that allows full screen.
 let showTitle = !location.hash || location.hash === "#" || location.hash === "#/";
@@ -670,6 +682,7 @@ function render() {
   else if (v === "play") viewLive();
   else if (v === "trades") viewTrades(parts[1], q);
   else if (v === "table") viewTable();
+  else if (v === "first") viewFirst();
   else if (v === "end") viewEnd();
   else if (v === "games") viewGames();
   else if (v === "g") viewDetail(parts[1]);
@@ -682,7 +695,7 @@ function render() {
 // Keep the screen on while a game screen is open (Screen Wake Lock API; re-acquired when the app comes back).
 let wakeLock = null, wakePending = false;
 async function syncWakeLock() {
-  const want = S.prefs.keepAwake && !!curGame() && ["play", "trades", "end", "table"].includes(route().parts[0]) && document.visibilityState === "visible";
+  const want = S.prefs.keepAwake && !!curGame() && ["play", "trades", "end", "table", "first"].includes(route().parts[0]) && document.visibilityState === "visible";
   if (want && !wakeLock && !wakePending && "wakeLock" in navigator) {
     wakePending = true;
     try { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); }
@@ -756,7 +769,7 @@ const plainText = (g, e) => { const d = document.createElement("div"); d.innerHT
 /* ---------- home ---------- */
 function viewHome() {
   const cur = curGame();
-  const saved = S.games.filter((g) => g.status === "saved").sort((a, b) => (b.ended || 0) - (a.ended || 0));
+  const saved = S.games.filter((g) => g.status === "saved" && !g.archived).sort((a, b) => (b.ended || 0) - (a.ended || 0));
   const appIcon = `<img src="icons/icon.svg" width="48" height="48" alt="" style="border-radius:11px">`;
   setApp(`<div class="wrap">
     <div class="hero">${appIcon}<h1>Bean Game Tracker</h1></div>
@@ -770,7 +783,7 @@ function viewHome() {
 }
 function gameCard(g) {
   const rows = g.result || Core.scoreGame(g);
-  return `<button class="card" data-act="nav" data-h="/g/${g.id}"><b>${dfmt(g.started)}</b> <span class="muted small">${g.status === "open" ? "in progress" : g.players.length + " players"}</span>
+  return `<button class="card gcard" data-act="nav" data-h="/g/${g.id}" data-gid="${g.id}"><b>${dfmt(g.started)}</b> <span class="muted small">${g.status === "open" ? "in progress" : g.players.length + " players"}${g.archived ? " · archived" : ""}</span>
     <div class="small" style="margin-top:4px">${rows.map((r) => `${r.rank}. ${esc(P(g, r.pid).name)} ${Core.fmtScore(r.final)}`).join(" · ")}</div></button>`;
 }
 
@@ -829,7 +842,80 @@ async function startGame() {
   S.currentGameId = g.id;
   persist();
   ui.ng = null; ui.from = ui.to = null; ui.kept = false; ui.mode = "owe"; ui.qty = 1; ui.padMin = false;
-  go("/play");
+  go("/first");
+}
+
+/* ---------- who goes first ---------- */
+// Default: whoever pooped last goes first. With that setting off, everyone rolls a die; ties roll again.
+const PIPS = { 1: [[16, 16]], 2: [[9, 9], [23, 23]], 3: [[9, 9], [16, 16], [23, 23]], 4: [[9, 9], [23, 9], [9, 23], [23, 23]],
+  5: [[9, 9], [23, 9], [16, 16], [9, 23], [23, 23]], 6: [[9, 8], [23, 8], [9, 16], [23, 16], [9, 24], [23, 24]] };
+const dieSVG = (n, size) => `<svg class="die" viewBox="0 0 32 32" width="${size}" height="${size}" aria-label="${n ? "rolled " + n : "not rolled"}"><rect x="2" y="2" width="28" height="28" rx="7" fill="#fbf6ea" stroke="#6f6553" stroke-width="2"/>${(PIPS[n] || []).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#1d1b17"/>`).join("")}${n ? "" : `<text x="16" y="21" text-anchor="middle" font-size="14" font-weight="700" fill="#a59e90">?</text>`}</svg>`;
+const d6 = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return (a[0] % 6) + 1; };
+function firstState(g) {
+  if (!ui.first || ui.first.gameId !== g.id) ui.first = { gameId: g.id, pool: g.players.slice(), rolls: {}, round: 1, rolling: false, tie: false };
+  return ui.first;
+}
+function viewFirst() {
+  const g = curGame();
+  if (!g) { go("/"); return; }
+  const f = firstState(g);
+  const head = bar("Who goes first?", "/play");
+  if (g.firstPlayer) {
+    const p = P(g, g.firstPlayer);
+    const msg = g.firstMethod === "poop"
+      ? `Congratulations ${esc(p.name)} for having the most consistent bowels!`
+      : `${esc(p.name)} goes first with a ${g.firstRoll}!`;
+    setApp(`${head}<div class="wrap first">
+      <div class="winner" style="--pc:${esc(p.color)}"><span class="pi big">${esc(p.initial)}</span>
+        ${g.firstMethod === "dice" ? dieSVG(g.firstRoll, 64) : `<img src="icons/icon.svg" width="64" height="64" alt="" style="border-radius:14px">`}</div>
+      <h1 class="congrats">${msg}</h1>
+      ${g.firstMethod === "poop" ? `<p class="muted">${esc(p.name)} goes first.</p>` : ""}
+      <button class="btn big primary" data-act="nav" data-h="/play">Start playing</button>
+      <button class="btn wide" data-act="redoFirst">Choose again</button>
+    </div>`);
+    return;
+  }
+  if (S.prefs.poop) {
+    setApp(`${head}<div class="wrap first">
+      <h1 class="q">Who pooped last?</h1>
+      <p class="muted">They go first. Tap their name.</p>
+      <div class="firstgrid">${g.players.map((pid) => { const p = P(g, pid);
+        return `<button class="tog" style="--pc:${esc(p.color)}" data-act="pickFirst" data-id="${pid}">${badge(p)}${esc(p.name)}</button>`; }).join("")}</div>
+      <button class="btn wide" data-act="nav" data-h="/play" style="margin-top:18px">Skip</button>
+      <p class="small muted">Rather roll dice? Turn off "Who pooped last goes first" in Settings → Gameplay.</p>
+    </div>`);
+    return;
+  }
+  const rolledAll = f.pool.every((pid) => f.rolls[pid]);
+  setApp(`${head}<div class="wrap first">
+    <h1 class="q">${f.tie ? "It's a tie! Roll again" : "Roll the die"}</h1>
+    <p class="muted">${f.tie ? f.pool.map((pid) => esc(P(g, pid).name)).join(" and ") + " roll again." : "Highest roll goes first."}</p>
+    <div class="dicelist">${g.players.map((pid) => { const p = P(g, pid), inPool = f.pool.includes(pid);
+      const n = f.rolling && inPool ? f.face[pid] : f.rolls[pid];
+      return `<div class="dicerow ${inPool ? "" : "out"}">${badge(p)}<span class="nm">${esc(p.name)}</span>${dieSVG(n, 44)}</div>`; }).join("")}</div>
+    <button class="btn big primary" data-act="rollDice" ${f.rolling ? "disabled" : ""}>${f.rolling ? "Rolling…" : f.tie ? "Roll again" : rolledAll ? "Roll" : "Roll the die"}</button>
+    <button class="btn wide" data-act="nav" data-h="/play">Skip</button>
+  </div>`);
+}
+function rollDice() {
+  const g = curGame(), f = firstState(g);
+  if (f.rolling) return;
+  f.rolling = true; f.face = {};
+  f.pool.forEach((pid) => { delete f.rolls[pid]; });
+  let frame = 0;
+  const tick = () => {
+    f.pool.forEach((pid) => { f.face[pid] = d6(); });
+    render();
+    if (++frame < 9) { setTimeout(tick, 70); return; }
+    f.pool.forEach((pid) => { f.rolls[pid] = d6(); });
+    f.rolling = false;
+    const max = Math.max(...f.pool.map((pid) => f.rolls[pid]));
+    const top = f.pool.filter((pid) => f.rolls[pid] === max);
+    if (top.length === 1) { g.firstPlayer = top[0]; g.firstMethod = "dice"; g.firstRoll = max; persist(); buzz(); }
+    else { f.pool = top; f.round++; f.tie = true; }
+    render();
+  };
+  tick();
 }
 
 /* ---------- live game ---------- */
@@ -860,7 +946,7 @@ function viewLive() {
 const ordIdx = (g, id) => g.players.indexOf(id);
 function listHTML(g, board) {
   const ds = Core.debts(board);
-  if (!ds.length) return `<div class="empty">No owes yet. Log them with the pad below.<br><span class="small">Swipe left (or tap History) for the trade history.</span></div>`;
+  if (!ds.length) return `<div class="empty">${g.firstPlayer ? `${pname(g, g.firstPlayer)} goes first.<br>` : ""}No owes yet. Log them with the pad below.<br><span class="small">Swipe left (or tap History) for the trade history.</span></div>`;
   const pairs = new Map();
   for (const d of ds) {
     const [a, b] = ordIdx(g, d.from) < ordIdx(g, d.to) ? [d.from, d.to] : [d.to, d.from];
@@ -1185,26 +1271,89 @@ function viewReview(g) {
 /* ---------- history list + detail ---------- */
 function viewGames() {
   const list = S.games.slice().sort((a, b) => (b.started || 0) - (a.started || 0));
-  setApp(`${bar("History", "/")}<div class="wrap">${list.map(gameCard).join("") || `<div class="empty">No games yet.</div>`}</div>`);
+  const live = list.filter((g) => !g.archived), arch = list.filter((g) => g.archived);
+  setApp(`${bar("History", "/")}<div class="wrap">
+    ${list.length ? `<p class="small muted">Tap and hold a game to archive or delete it.</p>` : ""}
+    ${live.map(gameCard).join("") || `<div class="empty">${arch.length ? "Every game is archived." : "No games yet."}</div>`}
+    ${arch.length ? `<button class="btn wide" data-act="toggleArchived" style="margin-top:14px">${ui.showArchived ? "Hide" : "Show"} archived (${arch.length})</button>
+      ${ui.showArchived ? `<h2>Archived</h2>${arch.map(gameCard).join("")}` : ""}` : ""}
+  </div>`);
 }
+// Tap and hold (or right-click) a game card for Archive / Delete.
+async function gameActions(id, pick) {
+  const g = gameById(id);
+  if (!g) return;
+  const open = g.status === "open";
+  const label = `${dfmt(g.started)} · ${g.players.map((p) => esc(P(g, p).name)).join(", ")}`;
+  const btns = [{ label: "Cancel", value: null }];
+  if (!open) btns.push({ label: g.archived ? "Unarchive" : "Archive", value: "archive" });
+  btns.push({ label: "Delete", value: "delete", danger: true });
+  const choice = pick || await ask(open ? "Game in progress" : "Saved game", label, btns);
+  if (choice === "archive") {
+    g.archived = !g.archived; g.archivedAt = g.archived ? now() : null;
+    persist(); render(); toast(g.archived ? "Archived. Find it under Show archived in History." : "Unarchived");
+  } else if (choice === "delete") {
+    const ok = await ask("Delete this game for good?", `${label}<br><br>Its scores and trade history are removed from this phone. This can't be undone${open ? "" : " (unless it's in a backup you exported)"}.`,
+      [{ label: "Cancel", value: false }, { label: "Delete game", value: true, danger: true }]);
+    if (!ok) return;
+    S.games = S.games.filter((x) => x !== g);
+    if (S.currentGameId === g.id) S.currentGameId = null;
+    persist();
+    toast("Game deleted");
+    if (route().parts[0] === "g") go("/games"); else render();
+  }
+}
+let holdTimer = null, holdFired = false, holdXY = null, holdAt = 0;
+document.addEventListener("pointerdown", (e) => {
+  const card = e.target.closest(".gcard");
+  holdFired = false;
+  if (!card) return;
+  holdXY = [e.clientX, e.clientY];
+  clearTimeout(holdTimer);
+  holdTimer = setTimeout(() => { holdFired = true; holdAt = Date.now(); buzz(); gameActions(card.dataset.gid); }, 550);
+});
+document.addEventListener("pointermove", (e) => {
+  if (holdTimer && holdXY && Math.hypot(e.clientX - holdXY[0], e.clientY - holdXY[1]) > 10) { clearTimeout(holdTimer); holdTimer = null; }
+});
+["pointerup", "pointercancel"].forEach((t) => document.addEventListener(t, () => { clearTimeout(holdTimer); holdTimer = null; }));
+document.addEventListener("contextmenu", (e) => {
+  const card = e.target.closest(".gcard");
+  if (!card) return;
+  e.preventDefault();
+  // The hold timer may already have opened the actions for this same press.
+  // Right-click / Android long-press sends no trailing tap, so nothing needs swallowing here.
+  if (Date.now() - holdAt > 1000) { holdAt = Date.now(); clearTimeout(holdTimer); holdTimer = null; gameActions(card.dataset.gid); }
+});
+// The tap that ends a hold must not open the game or land on the menu's backdrop and close it.
+document.addEventListener("click", (e) => {
+  if (holdFired && Date.now() - holdAt < 2000) { e.stopPropagation(); e.preventDefault(); holdFired = false; }
+}, true);
 function viewDetail(id) {
   const g = gameById(id);
   if (!g) { go("/games"); return; }
   const rows = g.result || Core.scoreGame(g);
   const open = g.status === "open";
   setApp(`${bar(dfmt(g.started), "/games")}<div class="wrap">
-    <p class="small muted">${open ? "In progress" : `Saved ${tfmt(g.ended)}`} · started ${tfmt(g.started)} · ${g.entries.length} log entries</p>
+    <p class="small muted">${open ? "In progress" : `Saved ${tfmt(g.ended)}`} · started ${tfmt(g.started)} · ${g.entries.length} log entries${g.archived ? " · archived" : ""}</p>
+    ${g.firstPlayer ? `<p class="small">${pname(g, g.firstPlayer)} went first ${g.firstMethod === "dice" ? `(rolled a ${g.firstRoll})` : "(pooped last)"}</p>` : ""}
     ${open ? `<p class="small muted">Scores below use the points entered so far.</p>` : ""}
     ${resultsHTML(g, rows)}
     <div class="row2"><button class="btn" data-act="nav" data-h="/trades/${g.id}">Trade history</button>
       ${open ? `<button class="btn primary" data-act="continue" data-id="${g.id}">Continue game</button>` : `<button class="btn" data-act="reopen" data-id="${g.id}">Reopen</button>`}</div>
+    <div class="row2" style="margin-top:8px">${open ? "" : `<button class="btn" data-act="archiveGame" data-id="${g.id}">${g.archived ? "Unarchive" : "Archive"}</button>`}<button class="btn danger" data-act="deleteGame" data-id="${g.id}">Delete game</button></div>
   </div>`);
 }
 
 /* ---------- settings ---------- */
-const APP_VERSION = "1.1";
+const APP_VERSION = "1.2";
 // Newest first. Add an entry (and bump APP_VERSION and VERSION in sw.js) with every release.
 const CHANGELOG = [
+  { v: "1.2", date: "Dec 10, 2026", changes: [
+    "Tap and hold a game in History or on the home screen to archive or delete it (also on the game's page)",
+    "Archived games are tucked under Show archived in History",
+    "Who goes first: at the start of each game, tap who pooped last (on by default)",
+    "Turn that off in Settings → Gameplay to roll dice instead; ties roll again",
+  ] },
   { v: "1.1", date: "Dec 10, 2026", changes: [
     "Title screen with the Bean Game Tracker artwork and a new crowned-bean app icon",
     "Runs full screen and keeps the screen on during a game (both can be turned off in Settings → Gameplay)",
@@ -1308,6 +1457,7 @@ function viewSettings(section) {
   } else if (sec.id === "gameplay") {
     body = `${toggleRow("keepAwake", "Keep the screen on", "While a game is open, the phone won't dim or lock.")}
     <div style="height:8px"></div>${toggleRow("fullscreen", "Full screen", "Hides the browser bars and status bar where the phone allows it. Installed to the home screen, the app always opens full screen on Android; on iPhone it opens without Safari's bars.")}
+    <div style="height:8px"></div>${toggleRow("poop", "Who pooped last goes first", "At the start of each game, tap who pooped last. Turn off to roll dice instead.")}
     <div style="height:8px"></div>${toggleRow("vibrate", "Vibrate on save", "A short buzz when an owe is logged (Android only; iPhones don't allow it).")}`;
   } else if (sec.id === "backup") {
     const share = !!(navigator.canShare && window.File);
@@ -1370,6 +1520,12 @@ const A = {
   mode: (el) => { ui.mode = el.dataset.m; ui.from = ui.to = null; ui.kept = false; ui.qty = 1; render(); },
   clearSel: () => { ui.from = ui.to = null; ui.kept = false; render(); },
   titleGo: (el) => { showTitle = false; enterFull(); go(el.dataset.h); },
+  toggleArchived: () => { ui.showArchived = !ui.showArchived; render(); },
+  archiveGame: (el) => { const g = gameById(el.dataset.id); g.archived = !g.archived; g.archivedAt = g.archived ? now() : null; persist(); render(); toast(g.archived ? "Archived" : "Unarchived"); },
+  deleteGame: (el) => gameActions(el.dataset.id, "delete"),
+  pickFirst: (el) => { const g = curGame(); g.firstPlayer = el.dataset.id; g.firstMethod = "poop"; delete g.firstRoll; persist(); buzz(); render(); },
+  rollDice: () => rollDice(),
+  redoFirst: () => { const g = curGame(); delete g.firstPlayer; delete g.firstMethod; delete g.firstRoll; ui.first = null; persist(); render(); },
   waffle: () => { ui.waffle = !ui.waffle; render(); },
   setPref: (el) => { S.prefs[el.dataset.pref] = el.dataset.v; persist(); applyAppearance(); render(); },
   togglePref: (el) => { const k = el.dataset.pref; S.prefs[k] = !S.prefs[k]; persist(); render(); if (k === "fullscreen" && !S.prefs[k]) exitFull(); },
