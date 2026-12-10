@@ -33,6 +33,7 @@ Run the math tests (Node 18+):
 
 ```sh
 node tests/owes-test.js
+node tests/qr-test.js   # QR generator; with `npm i jsqr` it also decodes each code
 ```
 
 ## Publish to GitHub Pages with `gh`
