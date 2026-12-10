@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f5c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bean Game">
+<title>Bean Game Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --bg:#f6f3ec;--fg:#1d1b17;--muted:#6f685c;--card:#ffffff;--line:#e2dccf;
+  --accent:#1f6f5c;--accent-fg:#ffffff;--danger:#b3261e;--warn-bg:#fff4d6;--warn-fg:#6b4e00;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#141412;--fg:#f1ede4;--muted:#a59e90;--card:#1f1e1b;--line:#38352e;
+    --accent:#45b894;--accent-fg:#06120d;--danger:#ff8a80;--warn-bg:#3a3018;--warn-fg:#ffe08a;}
+  .ic{filter:drop-shadow(0 0 .5px rgba(255,255,255,.95)) drop-shadow(0 0 1.2px rgba(255,255,255,.35))}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100dvh;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+input,select{font:inherit;color:inherit}
+a{color:var(--accent)}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 6px}
+.wrap{max-width:640px;margin:0 auto;padding:6px 14px calc(28px + env(safe-area-inset-bottom))}
+.bar{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar h1{font-size:17px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{border:0;background:none;font-size:30px;line-height:1;padding:0 8px 4px;min-width:40px;min-height:40px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+.btn.big{display:block;width:100%;padding:16px;font-size:18px;margin:10px 0}
+.btn.sm{padding:7px 10px;font-size:14px;border-radius:10px}
+.btn.danger{color:var(--danger)}
+.btn.wide{width:100%}
+.row2{display:flex;gap:8px}.row2>*{flex:1}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border:1px solid var(--line);border-radius:6px;padding:0 5px;color:var(--muted)}
+.banner{background:var(--warn-bg);color:var(--warn-fg);border-radius:12px;padding:10px 12px;margin:10px 0;display:flex;gap:10px;align-items:center}
+.banner span{flex:1}
+.pi{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;color:#fff;font-weight:700;font-size:12px;margin-right:4px;vertical-align:-5px;flex:0 0 auto}
+.pn{white-space:nowrap;font-weight:650}
+.itm{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;vertical-align:middle}
+.ic{flex:0 0 auto;display:block}
+.hero{display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 0 6px}
+.hero h1{margin:0;font-size:24px}
+
+/* live game */
+.live{display:flex;flex-direction:column;height:100dvh;max-width:640px;margin:0 auto}
+.live .bar .btn{padding:7px 9px;font-size:14px}
+.board{flex:1;overflow-y:auto;padding:4px 10px 10px;overscroll-behavior:contain}
+.brow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:7px 0;display:flex;gap:6px;align-items:flex-start;cursor:pointer}
+.brow .sents{flex:1;min-width:0}
+.sent{margin:1px 0;line-height:2}
+.bi{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:1px 6px 1px 3px;margin:1px 1px;display:inline-flex;align-items:center;gap:4px;font-size:15px;vertical-align:middle}
+.edit-hint{font-size:13px;color:var(--muted);padding-top:6px;white-space:nowrap}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.pad{border-top:1px solid var(--line);background:var(--card);padding:7px 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:8px 0;font-weight:700}
+.seg button.on{background:var(--accent);color:var(--accent-fg)}
+.prompt{display:flex;align-items:center;gap:6px;min-height:28px;font-size:15px;flex-wrap:wrap}
+.prompt .x{margin-left:auto}
+.players{display:grid;gap:6px}
+.pbtn{height:52px;border:2px solid var(--line);background:var(--bg);border-radius:14px;display:flex;align-items:center;gap:6px;padding:0 6px;min-width:0;font-weight:700}
+.pbtn .pi{width:30px;height:30px;font-size:15px;margin:0;background:var(--pc)}
+.pbtn .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.pbtn.from{background:var(--pc);border-color:var(--pc);color:#fff}
+.pbtn.from .pi{background:#fff;color:var(--pc)}
+.pbtn.to{border-color:var(--pc);box-shadow:inset 0 0 0 2px var(--pc)}
+.players.tight .pbtn{flex-direction:column;justify-content:center;gap:1px;padding:2px 3px}
+.players.tight .pbtn .pi{width:24px;height:24px;font-size:13px}
+.players.tight .pbtn .nm{font-size:12.5px;max-width:100%}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:4px 4px 2px 0}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;position:relative;min-width:62px;height:62px;border:1px solid var(--line);background:var(--bg);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px 7px;font-size:12px;font-weight:650}
+.chip.off{opacity:.38}
+.chip .owed{position:absolute;top:-5px;right:-3px;background:var(--accent);color:var(--accent-fg);border-radius:9px;font-size:11px;padding:0 5px}
+.chips.wait .chip{opacity:.55}
+.actions{display:flex;gap:6px;align-items:center}
+.actions .btn{padding:8px 10px;font-size:14px;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qty{display:flex;margin-left:auto;background:var(--bg);border-radius:10px;padding:2px}
+.qty button{border:0;background:none;min-width:36px;height:36px;border-radius:8px;font-weight:700}
+.qty button.on{background:var(--fg);color:var(--bg)}
+.gridwrap{overflow-x:auto;margin:6px 0}
+table.grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px;font-size:12px}
+.grid th{font-weight:600;padding:2px 0}
+.grid th .pi{margin:0}
+.grid td{background:var(--card);border:1px solid var(--line);border-radius:8px;vertical-align:top;padding:3px 1px;height:46px;text-align:center;cursor:pointer}
+.grid td.self{background:transparent;border-color:transparent;cursor:default}
+.grid td.zero{opacity:.55}
+.gi{display:flex;align-items:center;justify-content:center;gap:1px;font-size:11px;line-height:1.15;font-weight:650}
+.corner{font-size:10px;color:var(--muted);line-height:1.1}
+.legend{font-size:12px;color:var(--muted);text-align:center}
+
+/* sheets, dialogs, toast */
+.sheet-bg,.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
+.sheet-panel{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;max-height:90dvh;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;z-index:21;padding:10px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+.sheet-head{display:flex;align-items:center;gap:8px;font-size:17px;margin-bottom:8px}
+.sheet-head .t{flex:1}
+.tabs{display:flex;gap:4px;background:var(--card);border-radius:12px;padding:3px;margin-bottom:10px}
+.tabs button{flex:1;border:0;background:none;padding:8px;border-radius:9px;font-weight:700}
+.tabs button.on{background:var(--accent);color:var(--accent-fg)}
+.erow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.eitem{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:5px 8px;display:flex;align-items:center;gap:6px;font-weight:650;min-height:42px;justify-self:start}
+.dirb{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:5px 8px;min-height:42px;justify-self:start;font-size:14px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:50px;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-size:26px;font-weight:700;line-height:1}
+.step .val{min-width:54px;text-align:center;font-size:20px;font-weight:700}
+.picker{display:flex;flex-wrap:wrap;gap:6px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:8px;margin:6px 0}
+.picker .chip{height:58px}
+.in{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px;width:100%;min-width:0}
+.fieldlbl{font-size:13px;color:var(--muted);margin:10px 0 4px}
+.pchoices{display:flex;flex-wrap:wrap;gap:6px}
+.pchoices .pbtn{height:44px;padding:0 10px 0 6px}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,420px);background:var(--bg);border-radius:16px;padding:16px;z-index:41;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.modal-bg{z-index:40}
+.modal h3{margin:0 0 8px}
+.modal p{margin:0 0 14px}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--toast-bottom,16px);z-index:30;background:var(--fg);color:var(--bg);border-radius:14px;padding:8px 8px 8px 14px;display:flex;gap:10px;align-items:center;width:max-content;max-width:94vw;box-shadow:0 6px 24px rgba(0,0,0,.3);overflow:hidden;font-size:15px}
+.toast[hidden]{display:none}
+.toast .btn{background:var(--bg);color:var(--fg);border:0;font-weight:800}
+.toast .tbar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);animation:tb 5s linear forwards}
+@keyframes tb{from{width:100%}to{width:0}}
+
+/* history */
+.filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px 0}
+.filters select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 6px;min-width:0;font-size:14px}
+.ent{display:flex;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.ent-time{font-size:13px;color:var(--muted);min-width:62px;padding-top:3px;font-variant-numeric:tabular-nums}
+.ent-main{flex:1;min-width:0}
+.ent-text{line-height:1.8}
+.ent.gone .ent-text{text-decoration:line-through;opacity:.55}
+.ent-meta{font-size:13px;color:var(--muted);margin-top:2px}
+.ent-meta .now{color:var(--fg);font-weight:650}
+.ent-meta .chg{color:var(--danger);font-weight:650}
+.ent-btns{display:flex;gap:6px;margin-top:6px}
+.ent.flash{animation:fl 1.6s}
+@keyframes fl{0%,40%{background:var(--warn-bg)}100%{background:transparent}}
+
+/* new game, end game, results, settings */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tog{height:56px;border:2px solid var(--line);background:var(--card);border-radius:14px;display:flex;align-items:center;gap:8px;padding:0 10px;font-weight:700;font-size:16px}
+.tog .pi{width:30px;height:30px;font-size:15px;margin:0}
+.tog.on{border-color:var(--pc);box-shadow:inset 0 0 0 2px var(--pc)}
+.tog .ck{margin-left:auto;font-size:20px;color:var(--pc)}
+.switch{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left}
+.switch .sw{margin-left:auto;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:0 0 auto}
+.switch .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.switch.on .sw{background:var(--accent)}
+.switch.on .sw::after{left:23px}
+.addrow{display:flex;gap:8px;margin:8px 0}
+.addrow .in{flex:1}
+.ptrow{display:flex;align-items:center;gap:8px;width:100%;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;font-weight:650;font-size:17px}
+.ptrow.on{border-color:var(--accent)}
+.ptrow .v{margin-left:auto;font-size:22px;font-variant-numeric:tabular-nums;min-width:40px;text-align:right}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.keypad button{height:60px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:24px;font-weight:700}
+.keypad button.next{background:var(--accent);color:var(--accent-fg);border:0;font-size:18px}
+.endpage{max-width:640px;margin:0 auto;padding:0 14px calc(16px + env(safe-area-inset-bottom))}
+.res{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
+.res-top{display:flex;align-items:center;gap:8px;font-size:18px}
+.res-top .rk{font-weight:800;min-width:30px}
+.res-top .fin{margin-left:auto;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.res ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.res li{margin:3px 0;line-height:1.7}
+.srow{display:grid;grid-template-columns:44px 1fr 52px 44px;gap:6px;align-items:center;margin:8px 0}
+.srow .nick{grid-column:2 / span 3}
+.srow input[type=color]{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--card)}
+.irow{display:grid;grid-template-columns:32px 1fr 76px auto;gap:6px;align-items:center;margin:6px 0}
+.irow .in{padding:8px}
+.irow .ex{display:flex;gap:4px;align-items:center}
+.irow input[type=color]{width:38px;height:38px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--card)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheet"></div>
+<div id="modal" hidden></div>
+<div id="toast" class="toast" hidden></div>
+
+<!-- Core: pure owes math. No DOM. Loaded as-is by tests/owes-test.js. -->
+<script id="core">
+"use strict";
+var Core = (function () {
+  const EPS = 1e-9;
+  const r6 = (x) => Math.round(x * 1e6) / 1e6;
+
+  const DEFAULT_ROSTER = [
+    { id: "joey", name: "Joey", initial: "J", color: "#d9480f", nicknames: [] },
+    { id: "megan", name: "Megan", initial: "M", color: "#7048e8", nicknames: [] },
+    { id: "collin", name: "Collin", initial: "C", color: "#0c8599", nicknames: [] },
+    { id: "sultana", name: "Sultana", initial: "S", color: "#c2255c", nicknames: [] },
+    { id: "bill", name: "Bill", initial: "B", color: "#2f9e44", nicknames: [] },
+    { id: "robert", name: "Robert", initial: "R", color: "#1971c2", nicknames: [] },
+  ];
+
+  // step: stepper increment in the edit sheet. value: coins at end of game.
+  const DEFAULT_ITEMS = [
+    { id: "half", name: "half coin", kind: "half", value: 0.5, step: 1 },
+    { id: "coin", name: "coin", kind: "coin", value: 1, step: 0.5 },
+    { id: "card", name: "card", kind: "card", value: 0.5, step: 1 },
+    { id: "cardcoin", name: "card for coin", kind: "cardcoin", value: 1, step: 1 },
+    { id: "garden", name: "Garden", kind: "bean", mark: "sprout", color: "#9ed36a", value: 0.5, step: 1 },
+    { id: "red", name: "Red", kind: "bean", color: "#b0182a", value: 0.5, step: 1 },
+    { id: "blackeyed", name: "Black-Eyed", kind: "bean", mark: "spot", color: "#efe6cc", value: 0.5, step: 1 },
+    { id: "soy", name: "Soy", kind: "bean", color: "#d2b679", value: 0.5, step: 1 },
+    { id: "green", name: "Green", kind: "bean", mark: "pod", color: "#36c23a", value: 0.5, step: 1 },
+    { id: "stink", name: "Stink", kind: "bean", mark: "stink", color: "#77702c", value: 0.5, step: 1 },
+    { id: "chili", name: "Chili", kind: "bean", mark: "flame", color: "#e5481c", value: 0.5, step: 1 },
+    { id: "blue", name: "Blue", kind: "bean", color: "#3a6fd6", value: 0.5, step: 1 },
+    { id: "cocoa", name: "Cocoa", kind: "bean", mark: "seam", color: "#7b4a2a", value: 0.5, step: 1, exp: true },
+    { id: "wax", name: "Wax", kind: "bean", mark: "shine", color: "#f3dc76", value: 0.5, step: 1, exp: true },
+    { id: "coffee", name: "Coffee", kind: "bean", mark: "groove", color: "#3b2416", value: 0.5, step: 1, exp: true },
+  ];
+
+  const TYPES = ["owe", "paid", "even", "remove", "set"];
+
+  function uid(prefix) {
+    return (prefix || "") + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  // The board: Map pairKey -> Map itemId -> signed amount.
+  // Positive means the alphabetically-first id owes the second.
+  function pairKey(a, b) { return a < b ? a + "|" + b : b + "|" + a; }
+  function orient(from, to) { return from < to ? 1 : -1; }
+
+  // How much `from` owes `to` of `item` (negative = `to` owes `from`).
+  function owedOf(board, from, to, item) {
+    const m = board.get(pairKey(from, to));
+    if (!m) return 0;
+    return (m.get(item) || 0) * orient(from, to);
+  }
+  function setOwed(board, from, to, item, amount) {
+    const k = pairKey(from, to);
+    let m = board.get(k);
+    if (!m) { m = new Map(); board.set(k, m); }
+    const v = r6(amount * orient(from, to));
+    if (Math.abs(v) < EPS) m.delete(item); else m.set(item, v);
+    if (!m.size) board.delete(k);
+  }
+  // Map itemId -> amount a owes b (signed).
+  function pairOwed(board, a, b) {
+    const out = new Map();
+    const m = board.get(pairKey(a, b));
+    if (m) for (const [it, v] of m) out.set(it, v * orient(a, b));
+    return out;
+  }
+
+  // Replay order: log order, except an edited entry takes the place of the one it replaced.
+  function orderedEntries(entries) {
+    const idx = new Map(entries.map((e, i) => [e.id, i]));
+    const byId = new Map(entries.map((e) => [e.id, e]));
+    const rootIdx = (e) => {
+      let cur = e, guard = 0;
+      while (cur.replaces && byId.has(cur.replaces) && guard++ < 10000) cur = byId.get(cur.replaces);
+      return idx.get(cur.id);
+    };
+    return entries
+      .map((e, i) => ({ e, i, r: rootIdx(e) }))
+      .sort((x, y) => x.r - y.r || x.i - y.i)
+      .map((x) => x.e);
+  }
+
+  function applyEntry(board, e) {
+    const cur = e.type === "even" ? 0 : owedOf(board, e.from, e.to, e.item);
+    switch (e.type) {
+      case "owe": setOwed(board, e.from, e.to, e.item, cur + e.count); break;
+      case "paid": if (cur > EPS) setOwed(board, e.from, e.to, e.item, Math.max(0, r6(cur - e.count))); break;
+      case "even": board.delete(pairKey(e.from, e.to)); break;
+      case "remove": setOwed(board, e.from, e.to, e.item, 0); break;
+      case "set": setOwed(board, e.from, e.to, e.item, e.count); break;
+    }
+  }
+
+  // Never stored: always rebuilt from the active entries of the log.
+  function computeBoard(entries) {
+    const board = new Map();
+    for (const e of orderedEntries(entries)) if (e.status === "active") applyEntry(board, e);
+    return board;
+  }
+
+  // For the trade history: what the pair owed of the item right before and after each active entry.
+  function trace(entries) {
+    const board = new Map();
+    const out = new Map();
+    for (const e of orderedEntries(entries)) {
+      if (e.status !== "active") continue;
+      const t = {};
+      if (e.type === "even") t.beforePair = pairOwed(board, e.from, e.to);
+      else t.before = owedOf(board, e.from, e.to, e.item);
+      applyEntry(board, e);
+      if (e.type !== "even") t.after = owedOf(board, e.from, e.to, e.item);
+      out.set(e.id, t);
+    }
+    return out;
+  }
+
+  // Flat list of positive debts: {from, to, item, count}.
+  function debts(board) {
+    const out = [];
+    for (const [k, m] of board) {
+      const [a, b] = k.split("|");
+      for (const [item, v] of m) {
+        if (v > EPS) out.push({ from: a, to: b, item, count: v });
+        else if (v < -EPS) out.push({ from: b, to: a, item, count: -v });
+      }
+    }
+    return out;
+  }
+
+  // End of game only: convert remaining owes to coins with the game's own item values.
+  function scoreGame(game) {
+    const board = computeBoard(game.entries);
+    const value = (id) => {
+      const it = (game.items || []).find((i) => i.id === id);
+      return it ? Number(it.value) || 0 : 0;
+    };
+    const rows = game.players.map((pid, order) => ({
+      pid, order, points: Number(game.points && game.points[pid]) || 0,
+      owedTo: 0, owes: 0, plus: [], minus: [],
+    }));
+    const byPid = new Map(rows.map((r) => [r.pid, r]));
+    for (const d of debts(board)) {
+      const debtor = byPid.get(d.from), creditor = byPid.get(d.to);
+      if (!debtor || !creditor) continue;
+      const v = r6(d.count * value(d.item));
+      const line = { from: d.from, to: d.to, item: d.item, count: d.count, value: v };
+      creditor.owedTo = r6(creditor.owedTo + v); creditor.plus.push(line);
+      debtor.owes = r6(debtor.owes + v); debtor.minus.push(line);
+    }
+    for (const r of rows) r.final = r6(r.points + r.owedTo - r.owes);
+    for (const r of rows) r.rank = 1 + rows.filter((o) => o.final > r.final + EPS).length;
+    rows.sort((a, b) => a.rank - b.rank || a.order - b.order);
+    return rows;
+  }
+
+  // ---- log operations: nothing is ever erased ----
+  function validate(f) {
+    if (!TYPES.includes(f.type)) throw new Error("bad type " + f.type);
+    if (!f.from || !f.to || f.from === f.to) throw new Error("need two different players");
+    if (f.type !== "even" && !f.item) throw new Error("need an item");
+    if ((f.type === "owe" || f.type === "paid") && !(f.count > 0)) throw new Error("count must be more than 0");
+    if (f.type === "set" && !(f.count >= 0)) throw new Error("count must be 0 or more");
+  }
+  function addEntry(game, f, now) {
+    validate(f);
+    const t = now == null ? Date.now() : now;
+    const e = {
+      id: f.id || uid("e"), time: f.time != null ? f.time : t, type: f.type,
+      from: f.from, to: f.to,
+      item: f.type === "even" ? null : f.item,
+      count: f.type === "even" || f.type === "remove" ? null : r6(f.count),
+      note: f.note || "", source: f.source || "pad",
+      status: "active", replacedBy: null, changedAt: null,
+    };
+    if (f.batch) e.batch = f.batch;
+    if (f.replaces) { e.replaces = f.replaces; e.created = t; }
+    game.entries.push(e);
+    return e;
+  }
+  function mark(game, id, status, now) {
+    const e = game.entries.find((x) => x.id === id);
+    if (!e || e.status !== "active") return false;
+    e.status = status;
+    e.changedAt = now == null ? Date.now() : now;
+    return true;
+  }
+  const undoEntry = (game, id, now) => mark(game, id, "undone", now);
+  const deleteEntry = (game, id, now) => mark(game, id, "deleted", now);
+  // Marks the old entry replaced and adds a new active entry linked to it (replayed in the old one's place).
+  function editEntry(game, id, changes, now) {
+    const old = game.entries.find((x) => x.id === id);
+    if (!old || old.status !== "active") return null;
+    const t = now == null ? Date.now() : now;
+    const f = Object.assign(
+      { type: old.type, from: old.from, to: old.to, item: old.item, count: old.count, note: old.note },
+      changes, { time: old.time, replaces: old.id, source: "history edit" });
+    const ne = addEntry(game, f, t); // validates before the old one changes
+    old.status = "replaced"; old.replacedBy = ne.id; old.changedAt = t;
+    return ne;
+  }
+  // Same owe (players, item, count) logged within 60 s?
+  function findDuplicate(game, f, now) {
+    for (let i = game.entries.length - 1; i >= 0; i--) {
+      const e = game.entries[i];
+      if (e.status === "active" && e.type === "owe" && e.from === f.from && e.to === f.to &&
+          e.item === f.item && Math.abs(e.count - f.count) < EPS &&
+          now - (e.created || e.time) <= 60000) return e;
+    }
+    return null;
+  }
+  // Edit sheet: rows [{item, owed}] where owed = what a owes b (negative = b owes a).
+  // Returns the set/remove entries that turn the board's pair into the rows.
+  function dealEntries(board, a, b, rows, note) {
+    const orig = pairOwed(board, a, b);
+    const want = new Map();
+    for (const r of rows) if (r.item) want.set(r.item, r6(r.owed));
+    const out = [];
+    const base = { note: note || "", source: "edit sheet" };
+    for (const [item] of orig) if (!want.has(item)) out.push(Object.assign({ type: "remove", from: a, to: b, item }, base));
+    for (const [item, v] of want) {
+      const o = orig.get(item) || 0;
+      if (Math.abs(v - o) < EPS) continue;
+      if (v >= 0) out.push(Object.assign({ type: "set", from: a, to: b, item, count: v }, base));
+      else out.push(Object.assign({ type: "set", from: b, to: a, item, count: -v }, base));
+    }
+    return out;
+  }
+  function paidAllEntries(board, a, b) {
+    const out = [];
+    for (const [item, v] of pairOwed(board, a, b)) {
+      if (v > EPS) out.push({ type: "paid", from: a, to: b, item, count: v, source: "paid all" });
+      else if (v < -EPS) out.push({ type: "paid", from: b, to: a, item, count: -v, source: "paid all" });
+    }
+    return out;
+  }
+  function itemUsage(game) {
+    const use = {};
+    for (const e of game.entries) if (e.status === "active" && e.item) use[e.item] = (use[e.item] || 0) + 1;
+    return use;
+  }
+  // 1.75 -> "1 3/4", 0.5 -> "1/2", 2 -> "2", 0.3 -> "0.3"
+  function fmtCount(n) {
+    n = r6(n);
+    const sign = n < 0 ? "-" : "";
+    n = Math.abs(n);
+    const w = Math.floor(n + EPS);
+    const f = r6(n - w);
+    if (f < EPS) return sign + w;
+    const fr = { 0.25: "1/4", 0.5: "1/2", 0.75: "3/4" }[f];
+    if (fr) return sign + (w ? w + " " + fr : fr);
+    return sign + String(Number(n.toFixed(2)));
+  }
+  const fmtScore = (n) => String(Number(r6(n).toFixed(2)));
+
+  return {
+    EPS, r6, uid, DEFAULT_ROSTER, DEFAULT_ITEMS, pairKey, owedOf, pairOwed, orderedEntries,
+    applyEntry, computeBoard, trace, debts, scoreGame, addEntry, undoEntry, deleteEntry,
+    editEntry, findDuplicate, dealEntries, paidAllEntries, itemUsage, fmtCount, fmtScore,
+  };
+})();
+</script>
+
+<script>
+"use strict";
+const KEY = "beanGameTracker";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const now = () => Date.now();
+const tfmt = (t) => (t ? new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "");
+const dfmt = (t) => new Date(t).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+const fmt = Core.fmtCount;
+const PALETTE = ["#d9480f", "#7048e8", "#0c8599", "#c2255c", "#2f9e44", "#1971c2", "#e67700", "#5f6b7a", "#9c36b5", "#5c940d", "#a0522d", "#0b7285"];
+const SRC = { pad: "pad", repeat: "repeat", "edit sheet": "edit sheet", "paid all": "paid all", "history edit": "edited" };
+
+/* ---------- state ---------- */
+function freshState() {
+  return { app: "bean-game-tracker", version: 1, roster: clone(Core.DEFAULT_ROSTER), items: clone(Core.DEFAULT_ITEMS),
+    games: [], currentGameId: null, lastExportSaved: 0, prefs: { view: "list" } };
+}
+function normalize(s) {
+  const f = freshState();
+  s = Object.assign({}, f, s);
+  s.prefs = Object.assign({}, f.prefs, s.prefs || {});
+  if (!Array.isArray(s.roster)) s.roster = f.roster;
+  s.roster.forEach((p) => { p.nicknames = Array.isArray(p.nicknames) ? p.nicknames : []; });
+  if (!Array.isArray(s.items) || !s.items.length) s.items = f.items;
+  if (!Array.isArray(s.games)) s.games = [];
+  s.games.forEach((g) => {
+    g.entries = g.entries || []; g.points = g.points || {}; g.people = g.people || {};
+    g.items = g.items || clone(s.items); g.status = g.status || "saved";
+  });
+  return s;
+}
+function loadState() {
+  try { const raw = localStorage.getItem(KEY); if (raw) return normalize(JSON.parse(raw)); }
+  catch (e) { console.error(e); }
+  return freshState();
+}
+let S = loadState();
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { toast("Could not save. Is storage full?"); }
+}
+const savedCount = () => S.games.filter((g) => g.status === "saved").length;
+const needsBackup = () => savedCount() - (S.lastExportSaved || 0) >= 5;
+
+const ui = { mode: "owe", from: null, to: null, qty: 1, sheet: null, undo: null,
+  end: { gameId: null, idx: 0, buf: "", review: false }, ng: null };
+
+/* ---------- lookups ---------- */
+const gameById = (id) => S.games.find((g) => g.id === id);
+const curGame = () => { const g = gameById(S.currentGameId); return g && g.status === "open" ? g : null; };
+const P = (g, pid) => (g && g.people[pid]) || S.roster.find((p) => p.id === pid) || { name: "?", initial: "?", color: "#888" };
+const IT = (g, id) => ((g && g.items) || []).find((i) => i.id === id) || S.items.find((i) => i.id === id) ||
+  Core.DEFAULT_ITEMS.find((i) => i.id === id) || { id, name: id, kind: "bean", color: "#999", value: 0, step: 1 };
+const badge = (p) => `<span class="pi" style="background:${esc(p.color)}">${esc(p.initial)}</span>`;
+const pname = (g, pid) => { const p = P(g, pid); return `<span class="pn">${badge(p)}${esc(p.name)}</span>`; };
+const itemHTML = (g, id, count, size) => { const it = IT(g, id);
+  return `<span class="itm">${icon(it, size || 24)}<span>${count != null ? esc(fmt(count)) + " " : ""}${esc(it.name)}</span></span>`; };
+
+/* ---------- icons (all original, plain shapes) ---------- */
+function shade(hex, amt) {
+  let h = String(hex || "#999").replace("#", "");
+  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+  const n = parseInt(h, 16) || 0;
+  const f = (c) => Math.max(0, Math.min(255, Math.round(amt < 0 ? c * (1 + amt) : c + (255 - c) * amt)));
+  return "#" + [n >> 16 & 255, n >> 8 & 255, n & 255].map(f).map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+const BEAN = "M4 17C4 10.5 8.5 7.6 12.6 8.6C14.6 9.1 15.6 11 17.6 10.8C19.2 10.6 20 8.4 22.6 8.6C26.2 9 28 12 28 16.6C28 22.6 22.8 26 16 26C9.4 26 4 23.2 4 17Z";
+function coinSVG(cx, cy, r) {
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#f4c430" stroke="#946a00" stroke-width="1.5"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="${r * 0.64}" fill="none" stroke="#c4920a" stroke-width="1.2"/>` +
+    `<ellipse cx="${cx - r * 0.35}" cy="${cy - r * 0.45}" rx="${r * 0.3}" ry="${r * 0.14}" fill="#fff" opacity=".6" transform="rotate(-30 ${cx - r * 0.35} ${cy - r * 0.45})"/>`;
+}
+function icon(it, size) {
+  size = size || 28;
+  const c = it.color || "#999", dk = shade(c, -0.5);
+  const bean = (extra, hl) => `<g transform="rotate(-18 16 17)"><path d="${BEAN}" fill="${c}" stroke="${dk}" stroke-width="1.4" stroke-linejoin="round"/>` +
+    `<ellipse cx="21.6" cy="12.8" rx="3.6" ry="1.5" fill="#fff" opacity="${hl || 0.5}"/>${extra || ""}</g>`;
+  const small = (inner) => `<g transform="translate(2 4) scale(.875)">${inner}</g>`;
+  let body;
+  const k = it.kind === "bean" ? (it.mark || "plain") : it.kind;
+  switch (k) {
+    case "coin": body = coinSVG(16, 16, 12); break;
+    case "half":
+      body = `<path d="M16 4A12 12 0 0 1 16 28Z" fill="#f4c430" opacity=".18"/>` +
+        `<path d="M16 4A12 12 0 0 0 16 28Z" fill="#f4c430"/>` +
+        `<circle cx="16" cy="16" r="12" fill="none" stroke="#946a00" stroke-width="1.5"/>` +
+        `<line x1="16" y1="4" x2="16" y2="28" stroke="#946a00" stroke-width="1.3"/>`; break;
+    case "card":
+      body = `<rect x="7" y="3.5" width="18" height="25" rx="3" fill="#fbf6ea" stroke="#6f6553" stroke-width="1.5"/>` +
+        `<rect x="10" y="6.5" width="12" height="19" rx="1.5" fill="none" stroke="#c8bca6" stroke-width="1.2"/>`; break;
+    case "cardcoin":
+      body = `<rect x="4" y="2.5" width="17" height="24" rx="3" fill="#fbf6ea" stroke="#6f6553" stroke-width="1.5"/>` +
+        `<rect x="7" y="5.5" width="11" height="18" rx="1.5" fill="none" stroke="#c8bca6" stroke-width="1.2"/>` + coinSVG(23, 23, 7); break;
+    case "pod":
+      body = `<path d="M3.5 23.5C9 23.4 15 19.6 20 13.4C22.4 10.4 25.2 8 28.6 7.6C28.2 12.4 24.6 18.4 18.6 22.4C13.4 25.8 7.6 26.6 3.5 23.5Z" fill="${c}" stroke="${dk}" stroke-width="1.4" stroke-linejoin="round"/>` +
+        [[9.5, 23], [15, 20.2], [20.4, 16]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2.7" ry="1.9" transform="rotate(-35 ${x} ${y})" fill="${shade(c, 0.3)}"/>`).join("") +
+        `<path d="M28.6 7.6C29 6 29.7 5 30.6 4.3" stroke="${dk}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`; break;
+    case "sprout":
+      body = small(bean()) +
+        `<path d="M15.4 13C15.2 10.2 15.6 7.6 17 5.6" stroke="#2c7a1d" stroke-width="1.7" fill="none" stroke-linecap="round"/>` +
+        `<path d="M16.8 5.8C18.2 2.6 22.4 1.6 25.4 2.7C24.2 5.8 20.2 7.4 16.8 5.8Z" fill="#46a536" stroke="#2c7a1d" stroke-width="1"/>`; break;
+    case "spot": body = bean(`<ellipse cx="16.6" cy="13.8" rx="3.4" ry="2.3" fill="#151515"/>`); break;
+    case "stink":
+      body = small(bean()) + [8.5, 14, 19.5].map((x, i) =>
+        `<path d="M${x} ${9.2 - (i === 2 ? 1.2 : 0)}c-1.6-1.2 1.6-2.4 0-3.6s1.6-2.4 0-3.6" stroke="${shade(c, -0.3)}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`).join(""); break;
+    case "flame": body = bean(`<path d="M16 12.6C18.8 15.2 19.6 17.6 18.3 20C17.4 21.6 14.8 21.7 13.9 20.1C12.9 18.4 14 16.9 14.8 16C15 17.2 15.7 17.7 16.3 17.2C17 16.1 16.8 14.4 16 12.6Z" fill="#ffd43b" stroke="#a52a08" stroke-width=".7"/>`); break;
+    case "seam": body = bean(`<path d="M7.5 18.4C12 16.2 20 16 25.2 17.4" stroke="${shade(c, 0.45)}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`); break;
+    case "shine": body = bean(`<path d="M8.6 15.4C10.4 12.2 14.4 11.6 16.8 12.6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".95"/>`, 0.9); break;
+    case "groove": body = bean(`<path d="M8.4 20.6C12 14.4 15.4 22.4 19 16.8S24.4 14.2 25.6 15.8" stroke="${shade(c, 0.5)}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`); break;
+    default: body = bean();
+  }
+  return `<svg class="ic" viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true">${body}</svg>`;
+}
+
+/* ---------- routing ---------- */
+function route() {
+  const h = location.hash.slice(1) || "/";
+  const [path, qs] = h.split("?");
+  return { parts: path.split("/").filter(Boolean), q: new URLSearchParams(qs || "") };
+}
+const go = (h) => { if (location.hash === "#" + h) render(); else location.hash = h; };
+window.addEventListener("hashchange", () => { ui.sheet = null; render(); });
+
+function render() {
+  const { parts, q } = route();
+  const v = parts[0] || "";
+  document.body.dataset.view = v;
+  if (v === "new") viewNew();
+  else if (v === "play") viewLive();
+  else if (v === "trades") viewTrades(parts[1], q);
+  else if (v === "end") viewEnd();
+  else if (v === "games") viewGames();
+  else if (v === "g") viewDetail(parts[1]);
+  else if (v === "settings") viewSettings();
+  else viewHome();
+  renderSheet();
+  positionToast();
+}
+const setApp = (html) => { $("#app").innerHTML = html; };
+const bar = (title, back, right) =>
+  `<header class="bar"><button class="back" data-act="nav" data-h="${back}" aria-label="Back">‹</button><h1>${title}</h1>${right || ""}</header>`;
+
+/* ---------- toast + dialogs ---------- */
+let toastTimer;
+function toast(html, undoIds) {
+  const el = $("#toast");
+  el.innerHTML = `<span>${html}</span>` + (undoIds ? `<button class="btn sm" data-act="undo">Undo</button><i class="tbar"></i>` : "");
+  el.hidden = false;
+  ui.undo = undoIds ? { ids: undoIds, gameId: S.currentGameId } : null;
+  positionToast();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; ui.undo = null; }, undoIds ? 5000 : 2800);
+}
+function positionToast() {
+  const pad = $(".pad");
+  document.documentElement.style.setProperty("--toast-bottom", (pad && !ui.sheet ? pad.offsetHeight + 8 : 16) + "px");
+}
+function ask(title, msg, buttons) {
+  return new Promise((res) => {
+    const m = $("#modal");
+    m.innerHTML = `<div class="modal-bg"></div><div class="modal" role="dialog" aria-modal="true"><h3>${title}</h3><p>${msg}</p><div class="modal-btns">` +
+      buttons.map((b, i) => `<button class="btn ${b.primary ? "primary" : ""} ${b.danger ? "danger" : ""}" data-i="${i}">${esc(b.label)}</button>`).join("") + `</div></div>`;
+    m.hidden = false;
+    m.onclick = (e) => {
+      const b = e.target.closest("[data-i]");
+      if (!b && !e.target.classList.contains("modal-bg")) return;
+      m.hidden = true; m.innerHTML = ""; m.onclick = null;
+      res(b ? buttons[+b.dataset.i].value : undefined);
+    };
+  });
+}
+
+/* ---------- sentences ---------- */
+function entryText(g, e, t) {
+  const F = pname(g, e.from), T = pname(g, e.to);
+  let s;
+  if (e.type === "owe") s = `${F} owes ${T} ${itemHTML(g, e.item, e.count)}`;
+  else if (e.type === "paid") s = `${F} paid ${T} ${itemHTML(g, e.item, e.count)}`;
+  else if (e.type === "even") s = `${F} and ${T} are even`;
+  else if (e.type === "set") {
+    s = `Deal: ${F} owes ${T} ${itemHTML(g, e.item, e.count)}`;
+    if (t) s += t.before >= -Core.EPS ? `, was ${fmt(t.before)}` : `, was ${esc(P(g, e.to).name)} owes ${esc(P(g, e.from).name)} ${fmt(-t.before)}`;
+  } else if (e.type === "remove") {
+    s = `Removed ${itemHTML(g, e.item)} between ${F} and ${T}`;
+    if (t) s += Math.abs(t.before) < Core.EPS ? ", was nothing"
+      : t.before > 0 ? `, was ${esc(P(g, e.from).name)} owes ${fmt(t.before)}` : `, was ${esc(P(g, e.to).name)} owes ${fmt(-t.before)}`;
+  }
+  if (e.note) s += `, note: ${esc(e.note)}`;
+  return s;
+}
+function nowText(g, e, t) {
+  if (e.type === "even") return "now even";
+  if (e.type === "paid" && t.before <= Core.EPS) return "nothing was owed";
+  const a = t.after;
+  if (Math.abs(a) < Core.EPS) return "now 0";
+  if (a > 0) return `now ${fmt(a)}`;
+  return `now ${esc(P(g, e.to).name)} owes ${esc(P(g, e.from).name)} ${fmt(-a)}`;
+}
+const plainText = (g, e) => { const d = document.createElement("div"); d.innerHTML = entryText(g, e); return d.textContent; };
+
+/* ---------- home ---------- */
+function viewHome() {
+  const cur = curGame();
+  const saved = S.games.filter((g) => g.status === "saved").sort((a, b) => (b.ended || 0) - (a.ended || 0));
+  const appIcon = `<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1f6f5c"/><g transform="translate(16 16.5) scale(.8) translate(-16 -16.5)">${icon({ kind: "bean", color: "#d4573b" }, 32).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</g></svg>`;
+  setApp(`<div class="wrap">
+    <div class="hero">${appIcon}<h1>Bean Game Tracker</h1></div>
+    ${needsBackup() ? `<div class="banner"><span>${savedCount() - (S.lastExportSaved || 0)} games saved since your last backup.</span><button class="btn sm" data-act="export">Export backup</button></div>` : ""}
+    ${cur ? `<button class="card" data-act="nav" data-h="/play"><b>Continue game</b><div class="muted small">Started ${tfmt(cur.started)} · ${cur.players.map((p) => esc(P(cur, p).name)).join(", ")}</div></button>` : ""}
+    <button class="btn big ${cur ? "" : "primary"}" data-act="nav" data-h="/new">New game</button>
+    <h2>Last games</h2>
+    ${saved.slice(0, 3).map(gameCard).join("") || `<div class="muted">No saved games yet.</div>`}
+    <div class="row2" style="margin-top:14px"><button class="btn" data-act="nav" data-h="/games">History</button><button class="btn" data-act="nav" data-h="/settings">Settings</button></div>
+  </div>`);
+}
+function gameCard(g) {
+  const rows = g.result || Core.scoreGame(g);
+  return `<button class="card" data-act="nav" data-h="/g/${g.id}"><b>${dfmt(g.started)}</b> <span class="muted small">${g.status === "open" ? "in progress" : g.players.length + " players"}</span>
+    <div class="small" style="margin-top:4px">${rows.map((r) => `${r.rank}. ${esc(P(g, r.pid).name)} ${Core.fmtScore(r.final)}`).join(" · ")}</div></button>`;
+}
+
+/* ---------- new game ---------- */
+function viewNew() {
+  if (!ui.ng) {
+    const last = S.games.slice().sort((a, b) => (b.started || 0) - (a.started || 0))[0];
+    ui.ng = { sel: new Set(last ? last.players.filter((p) => S.roster.some((r) => r.id === p)) : []), guests: [], exp: null };
+  }
+  const n = ui.ng.sel.size + ui.ng.guests.length;
+  const exp = ui.ng.exp == null ? n >= 6 : ui.ng.exp;
+  setApp(`${bar("New game", "/")}<div class="wrap">
+    <h2>Players (${n})</h2>
+    <div class="tgrid">${S.roster.map((p) => { const on = ui.ng.sel.has(p.id);
+      return `<button class="tog ${on ? "on" : ""}" style="--pc:${esc(p.color)}" data-act="ngToggle" data-id="${p.id}">${badge(p)}${esc(p.name)}<span class="ck">${on ? "✓" : ""}</span></button>`; }).join("")}
+      ${ui.ng.guests.map((p, i) => `<button class="tog on" style="--pc:${esc(p.color)}" data-act="ngGuestRm" data-i="${i}">${badge(p)}${esc(p.name)} <span class="muted small">guest</span><span class="ck">✕</span></button>`).join("")}
+    </div>
+    <div class="addrow"><input class="in" id="guestName" placeholder="Guest name" maxlength="20" autocomplete="off"><button class="btn" data-act="ngGuestAdd">Add guest</button></div>
+    <h2>Beans</h2>
+    <button class="switch ${exp ? "on" : ""}" data-act="ngExp"><span><b>Expansion beans</b><br><span class="small muted">Adds ${["cocoa", "wax", "coffee"].map((id) => itemHTML(null, id, null, 20)).join(" ")}</span></span><span class="sw"></span></button>
+    <p class="small muted">${n < 3 ? "Pick at least 3 players." : n > 7 ? "At most 7 players." : "Ready."} Expansion beans switch on by default for 6 or 7 players.</p>
+    <button class="btn big primary" data-act="ngStart" ${n >= 3 && n <= 7 ? "" : "disabled"}>Start game</button>
+  </div>`);
+}
+function addGuest() {
+  const inp = $("#guestName");
+  const name = inp && inp.value.trim();
+  if (!name) { toast("Type a guest name first"); return; }
+  const used = new Set([...S.roster.filter((p) => ui.ng.sel.has(p.id)).map((p) => p.color), ...ui.ng.guests.map((p) => p.color)]);
+  const color = PALETTE.find((c) => !used.has(c)) || PALETTE[ui.ng.guests.length % PALETTE.length];
+  ui.ng.guests.push({ id: Core.uid("guest"), name, initial: name[0].toUpperCase(), color, guest: true, nicknames: [] });
+  render();
+}
+async function startGame() {
+  const n = ui.ng.sel.size + ui.ng.guests.length;
+  if (n < 3 || n > 7) return;
+  const cur = curGame();
+  if (cur && cur.entries.length) {
+    const ok = await ask("Start a new game?", "The current game is not finished. It stays in History as in progress and you can continue it from there.",
+      [{ label: "Cancel", value: false }, { label: "Start new", value: true, primary: true }]);
+    if (!ok) return;
+  }
+  const exp = ui.ng.exp == null ? n >= 6 : ui.ng.exp;
+  const roster = S.roster.filter((p) => ui.ng.sel.has(p.id));
+  const people = {};
+  [...roster, ...ui.ng.guests].forEach((p) => { people[p.id] = { name: p.name, initial: p.initial, color: p.color, guest: !!p.guest }; });
+  const g = { id: Core.uid("g"), started: now(), ended: null, players: [...roster.map((p) => p.id), ...ui.ng.guests.map((p) => p.id)],
+    people, items: clone(S.items.filter((i) => !i.exp || exp)), expansion: exp, status: "open", entries: [], points: {} };
+  S.games.push(g);
+  S.currentGameId = g.id;
+  persist();
+  ui.ng = null; ui.from = ui.to = null; ui.mode = "owe"; ui.qty = 1;
+  go("/play");
+}
+
+/* ---------- live game ---------- */
+function chipOrder(g) {
+  const use = Core.itemUsage(g);
+  return g.items.map((it, i) => ({ it, i, grp: it.kind === "bean" ? 1 : 0 }))
+    .sort((a, b) => (use[b.it.id] || 0) - (use[a.it.id] || 0) || a.grp - b.grp || a.i - b.i).map((x) => x.it);
+}
+function viewLive() {
+  const g = curGame();
+  if (!g) { go("/"); return; }
+  const board = Core.computeBoard(g.entries);
+  const oldBoard = $(".board"), oldChips = $(".chips");
+  const st = oldBoard ? oldBoard.scrollTop : 0, sl = oldChips ? oldChips.scrollLeft : 0;
+  const grid = S.prefs.view === "grid";
+  setApp(`<div class="live">
+    <header class="bar"><button class="back" data-act="nav" data-h="/" aria-label="Home">‹</button><h1>${g.players.length} players · ${tfmt(g.started)}</h1>
+      <button class="btn" data-act="toggleView">${grid ? "List" : "Grid"}</button>
+      <button class="btn" data-act="nav" data-h="/trades/${g.id}">History</button>
+      <button class="btn primary" data-act="nav" data-h="/end">End</button></header>
+    <div class="board">${grid ? gridHTML(g, board) : listHTML(g, board)}</div>
+    <div class="pad">${padHTML(g, board)}</div></div>`);
+  const nb = $(".board"), nc = $(".chips");
+  if (nb) nb.scrollTop = st;
+  if (nc && ui.from && ui.to) nc.scrollLeft = sl;
+}
+const ordIdx = (g, id) => g.players.indexOf(id);
+function listHTML(g, board) {
+  const ds = Core.debts(board);
+  if (!ds.length) return `<div class="empty">No owes yet. Log them with the pad below.<br><span class="small">Swipe left (or tap History) for the trade history.</span></div>`;
+  const pairs = new Map();
+  for (const d of ds) {
+    const [a, b] = ordIdx(g, d.from) < ordIdx(g, d.to) ? [d.from, d.to] : [d.to, d.from];
+    const k = a + "|" + b;
+    if (!pairs.has(k)) pairs.set(k, { a, b, list: [] });
+    pairs.get(k).list.push(d);
+  }
+  const itemIdx = (id) => { const i = g.items.findIndex((x) => x.id === id); return i < 0 ? 99 : i; };
+  return [...pairs.values()].sort((x, y) => ordIdx(g, x.a) - ordIdx(g, y.a) || ordIdx(g, x.b) - ordIdx(g, y.b)).map((p) => {
+    const sents = [[p.a, p.b], [p.b, p.a]].map(([f, t]) => {
+      const its = p.list.filter((d) => d.from === f && d.to === t).sort((x, y) => itemIdx(x.item) - itemIdx(y.item));
+      if (!its.length) return "";
+      return `<div class="sent">${pname(g, f)} owes ${pname(g, t)}: ${its.map((d) =>
+        `<button class="bi" data-act="itemHist" data-a="${f}" data-b="${t}" data-item="${esc(d.item)}" title="Where did this come from?">${icon(IT(g, d.item), 22)}${fmt(d.count)} ${esc(IT(g, d.item).name)}</button>`).join(", ")}</div>`;
+    }).join("");
+    return `<div class="brow" data-act="pair" data-a="${p.a}" data-b="${p.b}"><div class="sents">${sents}</div><span class="edit-hint">Edit ›</span></div>`;
+  }).join("") + `<div class="legend">Tap an item to see where it came from. Tap a row to edit a deal.</div>`;
+}
+function gridHTML(g, board) {
+  const pl = g.players;
+  const head = `<tr><th class="corner">owes ↓→</th>${pl.map((c) => `<th>${badge(P(g, c))}</th>`).join("")}</tr>`;
+  const body = pl.map((r) => `<tr><th>${badge(P(g, r))}</th>${pl.map((c) => {
+    if (r === c) return `<td class="self"></td>`;
+    const items = [...Core.pairOwed(board, r, c)].filter(([, v]) => v > Core.EPS);
+    if (!items.length) return `<td class="zero" data-act="pair" data-a="${r}" data-b="${c}"></td>`;
+    const shown = items.slice(0, 3).map(([id, v]) => `<div class="gi">${icon(IT(g, id), 14)}${fmt(v).replace(/ ?1\/4/, "¼").replace(/ ?1\/2/, "½").replace(/ ?3\/4/, "¾")}</div>`).join("");
+    return `<td data-act="pair" data-a="${r}" data-b="${c}">${shown}${items.length > 3 ? `<div class="gi">+${items.length - 3}</div>` : ""}</td>`;
+  }).join("")}</tr>`).join("");
+  return `<div class="gridwrap"><table class="grid">${head}${body}</table></div><div class="legend">Row owes column. Tap a cell to edit or see its history.</div>`;
+}
+function padHTML(g, board) {
+  const n = g.players.length;
+  const cols = n <= 4 ? n : Math.ceil(n / 2);
+  const verb = { owe: "owes", paid: "paid", even: "and" }[ui.mode];
+  const qtyLbl = { 0.25: "¼", 0.5: "½" }[ui.qty] || ui.qty;
+  let prompt;
+  if (!ui.from) prompt = ui.mode === "owe" ? "Who owes?" : ui.mode === "paid" ? "Who paid?" : "Tap two players to clear everything between them";
+  else if (!ui.to) prompt = `${pname(g, ui.from)} ${verb} … whom?`;
+  else prompt = `${pname(g, ui.from)} ${verb} ${pname(g, ui.to)} ${qtyLbl} … what?`;
+  const players = g.players.map((pid) => {
+    const p = P(g, pid);
+    const cls = pid === ui.from ? "from" : pid === ui.to ? "to" : "";
+    const dis = ui.from && !ui.to && pid === ui.from;
+    return `<button class="pbtn ${cls}" style="--pc:${esc(p.color)}" data-act="pl" data-id="${pid}" ${dis ? "disabled" : ""}><span class="pi">${esc(p.initial)}</span><span class="nm">${esc(p.name)}</span></button>`;
+  }).join("");
+  const ready = ui.from && ui.to;
+  const chips = ui.mode === "even" ? "" : `<div class="chips ${ready ? "" : "wait"}">${chipOrder(g).map((it) => {
+    let extra = "", off = "";
+    if (ui.mode === "paid" && ready) {
+      const o = Core.owedOf(board, ui.from, ui.to, it.id);
+      if (o > Core.EPS) extra = `<span class="owed">${fmt(o)}</span>`; else off = "off";
+    }
+    return `<button class="chip ${off}" data-act="item" data-id="${esc(it.id)}">${icon(it, 28)}<span>${esc(it.name)}</span>${extra}</button>`;
+  }).join("")}</div>`;
+  const last = lastPadEntry(g);
+  return `<div class="seg">${["owe", "paid", "even"].map((m) => `<button class="${ui.mode === m ? "on" : ""}" data-act="mode" data-m="${m}">${{ owe: "Owes", paid: "Paid", even: "Even" }[m]}</button>`).join("")}</div>
+    <div class="prompt">${prompt}${ui.from ? `<button class="btn sm x" data-act="clearSel">Clear</button>` : ""}</div>
+    <div class="players ${cols > 3 && n > 4 ? "tight" : ""}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${players}</div>
+    ${chips}
+    <div class="actions"><button class="btn" data-act="repeat" ${last ? "" : "disabled"}>↻ ${last ? "Repeat: " + esc(repeatLabel(g, last)) : "Repeat last"}</button>
+      ${ui.mode === "even" ? "" : `<div class="qty">${[0.25, 0.5, 1, 2, 3].map((q) => `<button class="${ui.qty === q ? "on" : ""}" data-act="qty" data-q="${q}" aria-label="Quantity ${q}">${{ 0.25: "¼", 0.5: "½" }[q] || q}</button>`).join("")}</div>`}</div>`;
+}
+function lastPadEntry(g) {
+  for (let i = g.entries.length - 1; i >= 0; i--) {
+    const e = g.entries[i];
+    if (e.status === "active" && (e.source === "pad" || e.source === "repeat") && ["owe", "paid", "even"].includes(e.type)) return e;
+  }
+  return null;
+}
+function repeatLabel(g, e) {
+  const F = P(g, e.from).initial, T = P(g, e.to).initial;
+  if (e.type === "even") return `${F}=${T} even`;
+  return `${F}${e.type === "paid" ? " paid " : "→"}${T} ${fmt(e.count)} ${IT(g, e.item).name}`;
+}
+async function commit(g, list, source) {
+  const batch = list.length > 1 ? Core.uid("b") : null;
+  const t = now();
+  const made = list.map((f) => Core.addEntry(g, Object.assign({ source }, f, batch ? { batch } : {}), t));
+  persist();
+  ui.from = ui.to = null; ui.qty = 1;
+  render();
+  const msg = made.length === 1 ? entryText(g, made[0]) : `Saved ${made.length} changes`;
+  toast(msg, made.map((e) => e.id));
+  return made;
+}
+async function logItem(itemId) {
+  const g = curGame();
+  if (!g) return;
+  if (!ui.from || !ui.to) { toast(ui.from ? "Now tap who they owe" : "Tap who owes first"); return; }
+  const it = IT(g, itemId);
+  if (!Number.isInteger(ui.qty) && (it.kind === "card" || it.kind === "cardcoin" || it.kind === "bean")) {
+    toast(`${esc(it.name)} comes in whole numbers. Pick 1, 2 or 3.`); return;
+  }
+  const f = { type: ui.mode, from: ui.from, to: ui.to, item: itemId, count: ui.qty };
+  if (f.type === "paid") {
+    const owed = Core.owedOf(Core.computeBoard(g.entries), f.from, f.to, itemId);
+    if (owed <= Core.EPS) { toast(`${esc(P(g, f.from).name)} doesn't owe ${esc(P(g, f.to).name)} any ${esc(it.name)}`); return; }
+  }
+  if (f.type === "owe") {
+    const d = Core.findDuplicate(g, f, now());
+    if (d) {
+      const secs = Math.max(1, Math.round((now() - (d.created || d.time)) / 1000));
+      const ok = await ask("Add again?", `${entryText(g, d)} was logged ${secs} seconds ago.`,
+        [{ label: "Cancel", value: false }, { label: "Add again", value: true, primary: true }]);
+      if (!ok) return;
+    }
+  }
+  commit(g, [f], "pad");
+}
+async function logEven(g) {
+  const board = Core.computeBoard(g.entries);
+  if (!Core.pairOwed(board, ui.from, ui.to).size) {
+    toast(`${esc(P(g, ui.from).name)} and ${esc(P(g, ui.to).name)} are already even`);
+    ui.from = ui.to = null; render(); return;
+  }
+  commit(g, [{ type: "even", from: ui.from, to: ui.to }], "pad");
+}
+
+/* ---------- edit sheet (pair) ---------- */
+function openPairSheet(a, b) {
+  const g = curGame();
+  if (!g) return;
+  const board = Core.computeBoard(g.entries);
+  const rows = [...Core.pairOwed(board, a, b)].map(([item, v]) => ({ k: Core.uid("r"), item, dir: v > 0 ? "ab" : "ba", count: Math.abs(v) }));
+  ui.sheet = { kind: "pair", a, b, tab: "edit", rows, orig: JSON.stringify(rows), note: "", pick: null };
+  renderSheet();
+}
+function renderSheet() {
+  const el = $("#sheet");
+  const sh = ui.sheet;
+  if (!sh) { el.innerHTML = ""; positionToast(); return; }
+  const g = sh.kind === "entry" ? gameById(sh.gameId) : curGame();
+  if (!g) { ui.sheet = null; el.innerHTML = ""; return; }
+  const sc = $(".sheet-panel") ? $(".sheet-panel").scrollTop : 0;
+  el.innerHTML = `<div class="sheet-bg" data-act="closeSheet"></div><div class="sheet-panel" role="dialog" aria-modal="true">${sh.kind === "pair" ? pairSheetHTML(g, sh) : entrySheetHTML(g, sh)}</div>`;
+  $(".sheet-panel").scrollTop = sc;
+  positionToast();
+}
+function pairSheetHTML(g, sh) {
+  const head = `<div class="sheet-head"><span class="t">${pname(g, sh.a)} ⇄ ${pname(g, sh.b)}</span><button class="btn sm" data-act="closeSheet">Close</button></div>
+    <div class="tabs"><button class="${sh.tab === "edit" ? "on" : ""}" data-act="sheetTab" data-tab="edit">Edit owes</button><button class="${sh.tab === "hist" ? "on" : ""}" data-act="sheetTab" data-tab="hist">History</button></div>`;
+  if (sh.tab === "hist") return head + entriesHTML(g, { p: sh.a, w: sh.b }, true);
+  const A = P(g, sh.a), B = P(g, sh.b);
+  const used = new Set(sh.rows.map((r) => r.item));
+  const pickerFor = (key) => `<div class="picker">${g.items.filter((it) => !used.has(it.id)).map((it) =>
+    `<button class="chip" data-act="pickChoose" data-k="${key}" data-id="${esc(it.id)}">${icon(it, 28)}<span>${esc(it.name)}</span></button>`).join("") || `<span class="muted">Every item is already listed.</span>`}</div>`;
+  const rows = sh.rows.map((r) => {
+    const it = IT(g, r.item);
+    const [f, t] = r.dir === "ab" ? [A, B] : [B, A];
+    return `<div class="erow">
+      <button class="eitem" data-act="pickItem" data-k="${r.k}">${icon(it, 28)}${esc(it.name)} ▾</button>
+      <button class="btn sm danger" data-act="rmRow" data-k="${r.k}">Remove</button>
+      <button class="dirb" data-act="flip" data-k="${r.k}" title="Swap direction">${badge(f)}${esc(f.name)} owes ${badge(t)}${esc(t.name)} ⇅</button>
+      <div class="step"><button data-act="minus" data-k="${r.k}" aria-label="Less">−</button><span class="val">${fmt(r.count)}</span><button data-act="plus" data-k="${r.k}" aria-label="More">+</button></div>
+    </div>${sh.pick === r.k ? pickerFor(r.k) : ""}`;
+  }).join("");
+  const changed = JSON.stringify(sh.rows) !== sh.orig;
+  return head + `<div class="row2"><button class="btn" data-act="paidAll" ${sh.rows.length && !changed ? "" : "disabled"}>Paid all</button><button class="btn" data-act="sheetEven" ${JSON.parse(sh.orig).length ? "" : "disabled"}>Even</button></div>
+    ${rows || `<p class="muted">Nothing owed between them.</p>`}
+    <button class="btn wide" data-act="addRow" style="margin-top:4px">+ Add item</button>${sh.pick === "add" ? pickerFor("add") : ""}
+    <div class="fieldlbl">Note (optional)</div><input class="in" id="dealNote" placeholder="deal" maxlength="60" value="${esc(sh.note)}">
+    <button class="btn big primary" data-act="saveDeal" ${changed ? "" : "disabled"}>Save</button>
+    <p class="small muted">Saving logs the changes as deal entries. They show in the trade history and can be undone.</p>`;
+}
+function sheetRow(k) { return ui.sheet.rows.find((r) => r.k === k); }
+function saveDeal() {
+  const g = curGame(), sh = ui.sheet;
+  const board = Core.computeBoard(g.entries);
+  const rows = sh.rows.map((r) => ({ item: r.item, owed: r.dir === "ab" ? r.count : -r.count }));
+  const list = Core.dealEntries(board, sh.a, sh.b, rows, sh.note.trim());
+  ui.sheet = null;
+  if (!list.length) { render(); toast("No changes"); return; }
+  commit(g, list, "edit sheet");
+}
+
+/* ---------- edit one entry (from history) ---------- */
+function openEntrySheet(g, id) {
+  const e = g.entries.find((x) => x.id === id);
+  if (!e || e.status !== "active") return;
+  ui.sheet = { kind: "entry", gameId: g.id, id, d: { from: e.from, to: e.to, item: e.item, count: e.count, note: e.note || "" }, type: e.type };
+  renderSheet();
+}
+function entrySheetHTML(g, sh) {
+  const d = sh.d;
+  const pchoices = (field, other) => `<div class="pchoices">${g.players.map((pid) => { const p = P(g, pid);
+    return `<button class="pbtn ${d[field] === pid ? (field === "from" ? "from" : "to") : ""}" style="--pc:${esc(p.color)}" data-act="entP" data-f="${field}" data-id="${pid}" ${pid === d[other] ? "disabled" : ""}><span class="pi">${esc(p.initial)}</span><span class="nm">${esc(p.name)}</span></button>`; }).join("")}</div>`;
+  const label = { owe: ["Who owes", "Owes whom"], paid: ["Who paid", "Paid whom"], even: ["Player", "Player"], set: ["Who owes", "Owes whom"], remove: ["Between", "And"] }[sh.type];
+  const hasItem = sh.type !== "even", hasCount = ["owe", "paid", "set"].includes(sh.type);
+  return `<div class="sheet-head"><span class="t">Edit entry <span class="tag">${esc(sh.type === "set" ? "deal" : sh.type)}</span></span><button class="btn sm" data-act="closeSheet">Close</button></div>
+    <div class="fieldlbl">${label[0]}</div>${pchoices("from", "to")}
+    <div class="fieldlbl">${label[1]}</div>${pchoices("to", "from")}
+    ${hasItem ? `<div class="fieldlbl">Item</div><div class="pchoices">${g.items.map((it) => `<button class="chip ${d.item === it.id ? "" : "off"}" data-act="entItem" data-id="${esc(it.id)}">${icon(it, 28)}<span>${esc(it.name)}</span></button>`).join("")}</div>` : ""}
+    ${hasCount ? `<div class="fieldlbl">How many</div><div class="step"><button data-act="entStep" data-s="-1">−</button><span class="val">${fmt(d.count)}</span><button data-act="entStep" data-s="1">+</button></div>` : ""}
+    <div class="fieldlbl">Note</div><input class="in" id="entNote" maxlength="60" value="${esc(d.note)}">
+    <button class="btn big primary" data-act="entSave">Save edit</button>
+    <p class="small muted">The old entry stays in the trade history, struck through, marked edited.</p>`;
+}
+function entStepSize(g, d) { const it = IT(g, d.item); return it.kind === "coin" ? 0.25 : it.kind === "half" ? 1 : 1; }
+
+/* ---------- trade history ---------- */
+function matches(e, f) {
+  if (f.p && f.w) { if (!((e.from === f.p && e.to === f.w) || (e.from === f.w && e.to === f.p))) return false; }
+  else if (f.p || f.w) { const x = f.p || f.w; if (e.from !== x && e.to !== x) return false; }
+  if (f.item && e.item !== f.item && e.type !== "even") return false;
+  return true;
+}
+function entriesHTML(g, f, canEdit) {
+  const tr = Core.trace(g.entries);
+  const list = Core.orderedEntries(g.entries).slice().reverse().filter((e) => matches(e, f));
+  if (!list.length) return `<div class="empty">No entries${f.p || f.item ? " match these filters" : " yet"}.</div>`;
+  const editable = canEdit && g.status === "open";
+  return list.map((e) => {
+    const t = tr.get(e.id), active = e.status === "active";
+    const meta = [`<span class="tag">${esc(SRC[e.source] || e.source || "")}</span>`];
+    if (active && t) meta.push(`<span class="now">${nowText(g, e, t)}</span>`);
+    if (e.replaces) meta.push(`edited ${tfmt(e.created)}, <a href="#" data-act="jump" data-id="${e.replaces}">see original</a>`);
+    if (e.status === "undone") meta.push(`<span class="chg">undone ${tfmt(e.changedAt)}</span>`);
+    if (e.status === "deleted") meta.push(`<span class="chg">deleted ${tfmt(e.changedAt)}</span>`);
+    if (e.status === "replaced") meta.push(`<span class="chg">edited ${tfmt(e.changedAt)}</span>, <a href="#" data-act="jump" data-id="${e.replacedBy}">see new entry</a>`);
+    if (!active) meta.push("not counted");
+    const btns = active && editable ? `<div class="ent-btns"><button class="btn sm" data-act="editEnt" data-id="${e.id}">Edit</button><button class="btn sm danger" data-act="delEnt" data-id="${e.id}">Delete</button></div>` : "";
+    return `<div class="ent ${active ? "" : "gone"}" id="e-${e.id}"><div class="ent-time">${tfmt(e.time)}</div><div class="ent-main"><div class="ent-text">${entryText(g, e, t)}</div><div class="ent-meta">${meta.join(" · ")}</div>${btns}</div></div>`;
+  }).join("");
+}
+function viewTrades(gid, q) {
+  const g = gameById(gid);
+  if (!g) { go("/"); return; }
+  const f = { p: q.get("p") || "", w: q.get("w") || "", item: q.get("item") || "" };
+  const opt = (v, label, sel) => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(label)}</option>`;
+  const back = g.status === "open" && g.id === S.currentGameId ? "/play" : "/g/" + g.id;
+  setApp(`${bar("Trade history", back)}<div class="wrap">
+    <div class="filters">
+      <select data-f="p" aria-label="Player">${opt("", "All players", f.p)}${g.players.map((p) => opt(p, P(g, p).name, f.p)).join("")}</select>
+      <select data-f="w" aria-label="With player">${opt("", f.p ? "with anyone" : "Any pair", f.w)}${g.players.filter((p) => p !== f.p).map((p) => opt(p, (f.p ? "with " : "") + P(g, p).name, f.w)).join("")}</select>
+      <select data-f="item" aria-label="Item">${opt("", "All items", f.item)}${g.items.map((it) => opt(it.id, it.name, f.item)).join("")}</select>
+    </div>
+    ${f.item || f.p ? `<p class="small muted">Showing ${f.p ? esc(P(g, f.p).name) : ""}${f.w ? " and " + esc(P(g, f.w).name) : ""}${f.item ? " · " + itemHTML(g, f.item, null, 18) + " (and evens)" : ""} <a href="#/trades/${g.id}">clear filters</a></p>` : ""}
+    ${g.status !== "open" ? `<p class="small muted">Saved game: reopen it from History to edit entries.</p>` : ""}
+    ${entriesHTML(g, f, true)}
+  </div>`);
+}
+
+/* ---------- end game ---------- */
+function viewEnd() {
+  const g = curGame();
+  if (!g) { go("/"); return; }
+  if (ui.end.gameId !== g.id) ui.end = { gameId: g.id, idx: 0, buf: "", review: false };
+  if (ui.end.review) return viewReview(g);
+  const allSet = g.players.every((p) => g.points[p] != null);
+  setApp(`${bar("End game: points", "/play")}<div class="endpage">
+    <p class="small muted">Enter each player's points from their coin pile. Two digits move to the next player; use Next for one-digit scores. Owes turn into coins on the next screen.</p>
+    ${g.players.map((pid, i) => `<button class="ptrow ${i === ui.end.idx ? "on" : ""}" data-act="endSel" data-i="${i}">${badge(P(g, pid))}${esc(P(g, pid).name)}<span class="v">${g.points[pid] != null ? g.points[pid] : "—"}</span></button>`).join("")}
+    <div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `<button data-act="key" data-k="${d}">${d}</button>`).join("")}
+      <button data-act="key" data-k="del" aria-label="Delete">⌫</button><button data-act="key" data-k="0">0</button><button class="next" data-act="key" data-k="next">Next ›</button></div>
+    <button class="btn big primary" data-act="review" ${allSet ? "" : "disabled"}>Review scores</button>
+  </div>`);
+}
+function resultsHTML(g, rows) {
+  const line = (d, dir) => dir === "plus"
+    ? `+ ${esc(P(g, d.from).name)} owes ${itemHTML(g, d.item, d.count, 20)} = ${Core.fmtScore(d.value)}`
+    : `− owes ${esc(P(g, d.to).name)} ${itemHTML(g, d.item, d.count, 20)} = ${Core.fmtScore(d.value)}`;
+  return rows.map((r) => `<div class="res"><div class="res-top"><span class="rk">${r.rank}.</span>${pname(g, r.pid)}<span class="fin">${Core.fmtScore(r.final)}</span></div>
+    <div class="small muted">${Core.fmtScore(r.points)} points + ${Core.fmtScore(r.owedTo)} owed to them − ${Core.fmtScore(r.owes)} they owe</div>
+    ${r.plus.length || r.minus.length ? `<ul>${r.plus.map((d) => `<li>${line(d, "plus")}</li>`).join("")}${r.minus.map((d) => `<li>${line(d, "minus")}</li>`).join("")}</ul>` : ""}</div>`).join("");
+}
+function viewReview(g) {
+  const rows = Core.scoreGame(g);
+  setApp(`${bar("Review scores", "/play")}<div class="endpage">
+    <p class="small muted">Final score = points + owed to them − they owe, using this game's coin values. Ties share a rank.</p>
+    ${resultsHTML(g, rows)}
+    <div class="row2"><button class="btn" data-act="backToPoints">‹ Points</button><button class="btn primary" data-act="saveGame">Save to history</button></div>
+  </div>`);
+}
+
+/* ---------- history list + detail ---------- */
+function viewGames() {
+  const list = S.games.slice().sort((a, b) => (b.started || 0) - (a.started || 0));
+  setApp(`${bar("History", "/")}<div class="wrap">${list.map(gameCard).join("") || `<div class="empty">No games yet.</div>`}</div>`);
+}
+function viewDetail(id) {
+  const g = gameById(id);
+  if (!g) { go("/games"); return; }
+  const rows = g.result || Core.scoreGame(g);
+  const open = g.status === "open";
+  setApp(`${bar(dfmt(g.started), "/games")}<div class="wrap">
+    <p class="small muted">${open ? "In progress" : `Saved ${tfmt(g.ended)}`} · started ${tfmt(g.started)} · ${g.entries.length} log entries${g.expansion ? " · expansion beans" : ""}</p>
+    ${open ? `<p class="small muted">Scores below use the points entered so far.</p>` : ""}
+    ${resultsHTML(g, rows)}
+    <div class="row2"><button class="btn" data-act="nav" data-h="/trades/${g.id}">Trade history</button>
+      ${open ? `<button class="btn primary" data-act="continue" data-id="${g.id}">Continue game</button>` : `<button class="btn" data-act="reopen" data-id="${g.id}">Reopen</button>`}</div>
+  </div>`);
+}
+
+/* ---------- settings ---------- */
+function viewSettings() {
+  const share = !!(navigator.canShare && window.File);
+  setApp(`${bar("Settings", "/")}<div class="wrap">
+    <h2>Roster</h2>
+    ${S.roster.map((p) => `<div class="srow"><input type="color" value="${esc(p.color)}" data-set="r:${p.id}:color" aria-label="Color">
+      <input class="in" value="${esc(p.name)}" data-set="r:${p.id}:name" aria-label="Name">
+      <input class="in" maxlength="2" value="${esc(p.initial)}" data-set="r:${p.id}:initial" aria-label="Initial">
+      <button class="btn sm danger" data-act="rmPlayer" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button>
+      <input class="in nick" placeholder="Nicknames, comma separated" value="${esc(p.nicknames.join(", "))}" data-set="r:${p.id}:nicknames"></div>`).join("")}
+    <div class="addrow"><input class="in" id="newPlayer" placeholder="New player name" maxlength="20"><button class="btn" data-act="addPlayer">Add</button></div>
+    <h2>Items and end-of-game values</h2>
+    <p class="small muted">Values are in coins (1 coin = 1 point). Changes apply to new games; each game keeps its own copy.</p>
+    ${S.items.map((it) => `<div class="irow">${icon(it, 28)}<input class="in" value="${esc(it.name)}" data-set="i:${esc(it.id)}:name" aria-label="Name">
+      <input class="in" type="number" inputmode="decimal" step="0.25" min="0" value="${esc(it.value)}" data-set="i:${esc(it.id)}:value" aria-label="Value in coins">
+      <span class="ex">${it.custom ? `<input type="color" value="${esc(it.color)}" data-set="i:${esc(it.id)}:color" aria-label="Color"><button class="btn sm danger" data-act="rmItem" data-id="${esc(it.id)}" aria-label="Remove">✕</button>` : it.exp ? `<span class="tag">exp.</span>` : ""}</span></div>`).join("")}
+    <div class="addrow"><input class="in" id="newItem" placeholder="Custom bean name" maxlength="20"><input type="color" id="newItemColor" value="#8a6bd1" style="width:48px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card)" aria-label="Bean color"><button class="btn" data-act="addItem">Add</button></div>
+    <button class="btn sm" data-act="resetItems">Reset items to defaults</button>
+    <h2>Backup</h2>
+    <p class="small muted">Everything lives only in this browser. ${savedCount()} saved games; the last export covered ${S.lastExportSaved || 0}.</p>
+    <div class="row2"><button class="btn primary" data-act="export">Export JSON</button>${share ? `<button class="btn" data-act="shareBackup">Share…</button>` : ""}<button class="btn" data-act="importClick">Import JSON</button></div>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+  </div>`);
+}
+function syncOpenGames(p) {
+  S.games.forEach((g) => { if (g.status === "open" && g.people[p.id]) Object.assign(g.people[p.id], { name: p.name, initial: p.initial, color: p.color }); });
+}
+function backupBlob() {
+  return new Blob([JSON.stringify(Object.assign({}, S, { exportedAt: new Date().toISOString() }), null, 2)], { type: "application/json" });
+}
+const backupName = () => `bean-game-backup-${new Date().toISOString().slice(0, 10)}.json`;
+function markExported() { S.lastExportSaved = savedCount(); persist(); render(); toast("Backup exported"); }
+function exportBackup() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(backupBlob());
+  a.download = backupName();
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  markExported();
+}
+async function shareBackup() {
+  const file = new File([backupBlob()], backupName(), { type: "application/json" });
+  if (!navigator.canShare({ files: [file] })) { exportBackup(); return; }
+  try { await navigator.share({ files: [file], title: "Bean Game backup" }); markExported(); }
+  catch (e) { if (e.name !== "AbortError") toast("Share failed; try Export"); }
+}
+async function importFile(input) {
+  const file = input.files && input.files[0];
+  input.value = "";
+  if (!file) return;
+  let data;
+  try { data = JSON.parse(await file.text()); } catch (e) { toast("That file is not valid JSON"); return; }
+  if (!data || !Array.isArray(data.roster) || !Array.isArray(data.games)) { toast("That is not a Bean Game Tracker backup"); return; }
+  const ok = await ask("Import backup?", `This replaces everything on this device with the backup (${data.games.length} games, ${data.roster.length} players).`,
+    [{ label: "Cancel", value: false }, { label: "Replace", value: true, danger: true }]);
+  if (!ok) return;
+  S = normalize(data);
+  persist();
+  toast("Backup imported");
+  go("/");
+}
+async function remindBackup() {
+  const n = savedCount() - (S.lastExportSaved || 0);
+  const ok = await ask("Time for a backup", `${n} games saved since your last export. Your games only live in this browser; export a JSON backup now?`,
+    [{ label: "Later", value: false }, { label: "Export", value: true, primary: true }]);
+  if (ok) exportBackup();
+}
+
+/* ---------- actions ---------- */
+const A = {
+  nav: (el) => go(el.dataset.h),
+  toggleView: () => { S.prefs.view = S.prefs.view === "grid" ? "list" : "grid"; persist(); render(); },
+  mode: (el) => { ui.mode = el.dataset.m; ui.from = ui.to = null; ui.qty = 1; render(); },
+  clearSel: () => { ui.from = ui.to = null; render(); },
+  qty: (el) => { ui.qty = +el.dataset.q; render(); },
+  pl: (el) => {
+    const id = el.dataset.id, g = curGame();
+    if (!ui.from || (ui.from && ui.to)) { ui.from = id; ui.to = null; }
+    else if (id !== ui.from) { ui.to = id; if (ui.mode === "even") { logEven(g); return; } }
+    render();
+  },
+  item: (el) => logItem(el.dataset.id),
+  repeat: async () => {
+    const g = curGame(), e = g && lastPadEntry(g);
+    if (!e) return;
+    const f = { type: e.type, from: e.from, to: e.to, item: e.item, count: e.count };
+    if (e.type === "paid" && Core.owedOf(Core.computeBoard(g.entries), e.from, e.to, e.item) <= Core.EPS) { toast("Nothing left to pay"); return; }
+    if (e.type === "even" && !Core.pairOwed(Core.computeBoard(g.entries), e.from, e.to).size) { toast("Already even"); return; }
+    commit(g, [f], "repeat");
+  },
+  undo: () => {
+    if (!ui.undo) return;
+    const g = gameById(ui.undo.gameId);
+    let n = 0;
+    if (g) { const t = now(); ui.undo.ids.forEach((id) => { if (Core.undoEntry(g, id, t)) n++; }); persist(); }
+    ui.undo = null;
+    render();
+    toast(n ? "Undone. It stays in the trade history, struck through." : "Nothing to undo");
+  },
+  pair: (el) => openPairSheet(el.dataset.a, el.dataset.b),
+  itemHist: (el) => { const g = curGame(); go(`/trades/${g.id}?p=${encodeURIComponent(el.dataset.a)}&w=${encodeURIComponent(el.dataset.b)}&item=${encodeURIComponent(el.dataset.item)}`); },
+  closeSheet: () => { ui.sheet = null; renderSheet(); },
+  sheetTab: (el) => { ui.sheet.tab = el.dataset.tab; ui.sheet.pick = null; renderSheet(); },
+  flip: (el) => { const r = sheetRow(el.dataset.k); r.dir = r.dir === "ab" ? "ba" : "ab"; renderSheet(); },
+  plus: (el) => { const r = sheetRow(el.dataset.k); r.count = Core.r6(r.count + (IT(curGame(), r.item).step || 1)); renderSheet(); },
+  minus: (el) => { const r = sheetRow(el.dataset.k); r.count = Math.max(0, Core.r6(r.count - (IT(curGame(), r.item).step || 1))); renderSheet(); },
+  rmRow: (el) => { ui.sheet.rows = ui.sheet.rows.filter((r) => r.k !== el.dataset.k); ui.sheet.pick = null; renderSheet(); },
+  pickItem: (el) => { ui.sheet.pick = ui.sheet.pick === el.dataset.k ? null : el.dataset.k; renderSheet(); },
+  addRow: () => { ui.sheet.pick = ui.sheet.pick === "add" ? null : "add"; renderSheet(); },
+  pickChoose: (el) => {
+    const sh = ui.sheet;
+    if (el.dataset.k === "add") sh.rows.push({ k: Core.uid("r"), item: el.dataset.id, dir: "ab", count: 1 });
+    else sheetRow(el.dataset.k).item = el.dataset.id;
+    sh.pick = null; renderSheet();
+  },
+  saveDeal: () => saveDeal(),
+  paidAll: () => {
+    const g = curGame(), sh = ui.sheet;
+    const list = Core.paidAllEntries(Core.computeBoard(g.entries), sh.a, sh.b);
+    ui.sheet = null;
+    if (list.length) commit(g, list, "paid all"); else render();
+  },
+  sheetEven: () => { const g = curGame(), sh = ui.sheet; ui.sheet = null; ui.from = sh.a; ui.to = sh.b; logEven(g); },
+  jump: (el) => {
+    const t = document.getElementById("e-" + el.dataset.id);
+    if (!t) { toast("That entry is hidden by the filters"); return; }
+    t.scrollIntoView({ behavior: "smooth", block: "center" });
+    t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash");
+  },
+  editEnt: (el) => { const g = gameOfView(); if (g) openEntrySheet(g, el.dataset.id); },
+  delEnt: async (el) => {
+    const g = gameOfView(); if (!g) return;
+    const e = g.entries.find((x) => x.id === el.dataset.id);
+    const ok = await ask("Delete entry?", `${entryText(g, e)}<br><br>It stays in the trade history, struck through, and stops counting.`,
+      [{ label: "Cancel", value: false }, { label: "Delete", value: true, danger: true }]);
+    if (!ok) return;
+    Core.deleteEntry(g, e.id, now()); persist(); render(); renderSheet(); toast("Deleted");
+  },
+  entP: (el) => { ui.sheet.d[el.dataset.f] = el.dataset.id; renderSheet(); },
+  entItem: (el) => { ui.sheet.d.item = el.dataset.id; renderSheet(); },
+  entStep: (el) => {
+    const g = gameById(ui.sheet.gameId), d = ui.sheet.d;
+    const min = ui.sheet.type === "set" ? 0 : entStepSize(g, d);
+    d.count = Math.max(min, Core.r6(d.count + (+el.dataset.s) * entStepSize(g, d))); renderSheet();
+  },
+  entSave: () => {
+    const sh = ui.sheet, g = gameById(sh.gameId);
+    const it = IT(g, sh.d.item);
+    if (sh.type !== "even" && it.kind !== "coin" && sh.d.count != null && !Number.isInteger(sh.d.count)) { toast(`${esc(it.name)} needs a whole number`); return; }
+    try { Core.editEntry(g, sh.id, { from: sh.d.from, to: sh.d.to, item: sh.d.item, count: sh.d.count, note: sh.d.note.trim() }, now()); }
+    catch (e) { toast(esc(e.message)); return; }
+    persist(); ui.sheet = null; render(); toast("Entry edited. The old one stays in the history.");
+  },
+  endSel: (el) => { ui.end.idx = +el.dataset.i; ui.end.buf = ""; render(); },
+  key: (el) => {
+    const g = curGame(), k = el.dataset.k, pid = g.players[ui.end.idx];
+    const advance = () => { ui.end.buf = ""; if (ui.end.idx < g.players.length - 1) ui.end.idx++; };
+    if (k === "del") {
+      ui.end.buf = (ui.end.buf || String(g.points[pid] != null ? g.points[pid] : "")).slice(0, -1);
+      if (ui.end.buf === "") delete g.points[pid]; else g.points[pid] = +ui.end.buf;
+    } else if (k === "next") advance();
+    else {
+      ui.end.buf = (ui.end.buf.length >= 3 ? "" : ui.end.buf) + k;
+      g.points[pid] = +ui.end.buf;
+      if (ui.end.buf.length >= 2) advance();
+    }
+    persist(); render();
+  },
+  review: () => { ui.end.review = true; render(); },
+  backToPoints: () => { ui.end.review = false; render(); },
+  saveGame: () => {
+    const g = curGame();
+    g.status = "saved"; g.ended = now(); g.result = Core.scoreGame(g);
+    S.currentGameId = null;
+    persist();
+    ui.end = { gameId: null, idx: 0, buf: "", review: false };
+    go("/g/" + g.id);
+    toast("Saved to history");
+    if (needsBackup()) setTimeout(remindBackup, 400);
+  },
+  reopen: async (el) => {
+    const g = gameById(el.dataset.id);
+    const ok = await ask("Reopen game?", "It becomes the current game again so you can fix owes or points. Save it again from End game.",
+      [{ label: "Cancel", value: false }, { label: "Reopen", value: true, primary: true }]);
+    if (!ok) return;
+    g.status = "open"; g.ended = null; delete g.result;
+    S.currentGameId = g.id; persist(); go("/play");
+  },
+  continue: (el) => { S.currentGameId = el.dataset.id; persist(); go("/play"); },
+  ngToggle: (el) => { const s = ui.ng.sel; s.has(el.dataset.id) ? s.delete(el.dataset.id) : s.add(el.dataset.id); render(); },
+  ngGuestAdd: () => addGuest(),
+  ngGuestRm: (el) => { ui.ng.guests.splice(+el.dataset.i, 1); render(); },
+  ngExp: () => { const n = ui.ng.sel.size + ui.ng.guests.length; ui.ng.exp = !(ui.ng.exp == null ? n >= 6 : ui.ng.exp); render(); },
+  ngStart: () => startGame(),
+  addPlayer: () => {
+    const inp = $("#newPlayer"), name = inp.value.trim();
+    if (!name) { toast("Type a name first"); return; }
+    const used = new Set(S.roster.map((p) => p.color));
+    S.roster.push({ id: Core.uid("p"), name, initial: name[0].toUpperCase(), color: PALETTE.find((c) => !used.has(c)) || PALETTE[S.roster.length % PALETTE.length], nicknames: [] });
+    persist(); render();
+  },
+  rmPlayer: async (el) => {
+    const p = S.roster.find((x) => x.id === el.dataset.id);
+    const ok = await ask("Remove player?", `Remove ${esc(p.name)} from the roster? Saved games keep their name.`, [{ label: "Cancel", value: false }, { label: "Remove", value: true, danger: true }]);
+    if (!ok) return;
+    S.roster = S.roster.filter((x) => x !== p); persist(); render();
+  },
+  addItem: () => {
+    const name = $("#newItem").value.trim();
+    if (!name) { toast("Type a bean name first"); return; }
+    S.items.push({ id: Core.uid("it"), name, kind: "bean", color: $("#newItemColor").value, value: 0.5, step: 1, custom: true });
+    persist(); render();
+  },
+  rmItem: async (el) => {
+    const it = S.items.find((x) => x.id === el.dataset.id);
+    const ok = await ask("Remove item?", `Remove ${esc(it.name)}? Games that used it keep it.`, [{ label: "Cancel", value: false }, { label: "Remove", value: true, danger: true }]);
+    if (!ok) return;
+    S.items = S.items.filter((x) => x !== it); persist(); render();
+  },
+  resetItems: async () => {
+    const ok = await ask("Reset items?", "Restore the default items and values? Custom beans are removed. Existing games keep their own copy.", [{ label: "Cancel", value: false }, { label: "Reset", value: true, danger: true }]);
+    if (!ok) return;
+    S.items = clone(Core.DEFAULT_ITEMS); persist(); render();
+  },
+  export: () => exportBackup(),
+  shareBackup: () => shareBackup(),
+  importClick: () => $("#importFile").click(),
+};
+function gameOfView() {
+  if (ui.sheet && ui.sheet.kind === "entry") return gameById(ui.sheet.gameId);
+  const { parts } = route();
+  return parts[0] === "trades" ? gameById(parts[1]) : curGame();
+}
+
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-act]");
+  if (!el || el.disabled) return;
+  const fn = A[el.dataset.act];
+  if (fn) { e.preventDefault(); fn(el, e); }
+});
+document.addEventListener("change", (e) => {
+  const el = e.target;
+  if (el.id === "importFile") { importFile(el); return; }
+  if (el.dataset.f && route().parts[0] === "trades") {
+    const { parts, q } = route();
+    q.set(el.dataset.f, el.value);
+    if (el.dataset.f === "p" && q.get("w") === el.value) q.delete("w");
+    for (const [k, v] of [...q]) if (!v) q.delete(k);
+    location.replace(`#/trades/${parts[1]}${q.toString() ? "?" + q : ""}`);
+    return;
+  }
+  if (el.dataset.set) {
+    const [kind, id, field] = el.dataset.set.split(":");
+    if (kind === "r") {
+      const p = S.roster.find((x) => x.id === id);
+      if (!p) return;
+      if (field === "nicknames") p.nicknames = el.value.split(",").map((s) => s.trim()).filter(Boolean);
+      else if (field === "initial") p.initial = (el.value.trim() || p.name[0] || "?").toUpperCase();
+      else if (field === "name") { if (el.value.trim()) p.name = el.value.trim(); }
+      else p[field] = el.value;
+      syncOpenGames(p);
+    } else {
+      const it = S.items.find((x) => x.id === id);
+      if (!it) return;
+      if (field === "value") { const v = parseFloat(el.value); if (!(v >= 0)) { toast("Value must be 0 or more"); render(); return; } it.value = v; }
+      else if (field === "name") { if (el.value.trim()) it.name = el.value.trim(); }
+      else it[field] = el.value;
+    }
+    persist(); render();
+  }
+});
+document.addEventListener("input", (e) => {
+  if (!ui.sheet) return;
+  if (e.target.id === "dealNote") ui.sheet.note = e.target.value;
+  if (e.target.id === "entNote") ui.sheet.d.note = e.target.value;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  if (e.target.id === "guestName") addGuest();
+  if (e.target.id === "newPlayer") A.addPlayer();
+  if (e.target.id === "newItem") A.addItem();
+});
+
+// Swipe left on the live game opens the trade history; swipe right goes back.
+let sx = 0, sy = 0, st = 0, swipeOk = false;
+document.addEventListener("touchstart", (e) => {
+  const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now();
+  swipeOk = !e.target.closest(".chips,.gridwrap,input,select,.sheet-panel,.modal");
+}, { passive: true });
+document.addEventListener("touchend", (e) => {
+  if (!swipeOk || ui.sheet) return;
+  const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+  if (Math.abs(dx) < 70 || Math.abs(dy) > 50 || Date.now() - st > 700) return;
+  const { parts } = route();
+  const g = curGame();
+  if (parts[0] === "play" && dx < 0 && g) go("/trades/" + g.id);
+  else if (parts[0] === "trades" && dx > 0) go(g && parts[1] === g.id ? "/play" : "/g/" + parts[1]);
+}, { passive: true });
+
+render();
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
