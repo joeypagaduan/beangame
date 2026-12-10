@@ -208,5 +208,38 @@ section("Nov 26 six-player example");
   for (const r of rows) console.log(`    ${r.rank}. ${r.pid.padEnd(8)} ${String(r.points).padStart(2)} points + ${String(r.owedTo).padEnd(4)} owed to them - ${String(r.owes).padEnd(4)} they owe = ${r.final}`);
 }
 
+// ------------------------------------------------------------------
+section("Home-screen stats across saved games");
+{
+  const mk = (id, ended, players, points, owes, first) => {
+    const g = game(players); g.id = id; g.status = "saved"; g.ended = ended; g.started = ended - 3600e3; g.points = points;
+    owes.forEach(([f, t, item, n]) => owe(g, f, t, item, n));
+    if (first) { g.firstPlayer = first; g.firstMethod = "poop"; }
+    g.result = Core.scoreGame(g);
+    return g;
+  };
+  const Y = Date.UTC(2026, 5, 1), OLD = Date.UTC(2025, 5, 1);
+  const games = [
+    mk("g1", OLD, ["joey", "megan", "collin"], { joey: 10, megan: 12, collin: 8 }, [["joey", "megan", "red", 1]], "megan"),
+    mk("g2", Y, ["joey", "megan", "collin"], { joey: 15, megan: 11, collin: 9 }, [["collin", "joey", "red", 2], ["megan", "joey", "coin", 1]], "megan"),
+    mk("g3", Y + 1e6, ["joey", "megan", "collin"], { joey: 14, megan: 13.75, collin: 9 }, [["collin", "megan", "red", 1]], "joey"),
+    Object.assign(game(["joey", "megan", "collin"]), { id: "open", status: "open" }),
+  ];
+  const st = Core.stats(games, { now: Y + 2e6, me: "collin" });
+  // finals: g1 J 9.5 M 12.5 C 8 (M wins) | g2 J 17 M 10 C 8 (J) | g3 J 14 M 14.25 C 8.5 (M)
+  check("counts only saved games", st.count, 3);
+  check("champion = last game's winner (Megan), streak 1", st.champion.winners, [{ pid: "megan", streak: 1 }]);
+  check("all-time table: Megan 2 wins, Joey 1", st.all.map((x) => `${x.pid}:${x.wins}`), ["megan:2", "joey:1", "collin:0"]);
+  check("this year only counts 2026 games", st.thisYear.map((x) => `${x.pid}:${x.wins}/${x.games}`), ["joey:1/2", "megan:1/2", "collin:0/2"]);
+  check("most consistent bowels: Megan, first twice", st.poop.top, { pid: "megan", n: 2 });
+  check("never went first (3+ games): Collin", st.poop.never, ["collin"]);
+  check("most traded item: Red (3 owes)", st.topItem, { item: "red", n: 3 });
+  check("highest score ever: Joey 17", [st.highScore.pid, st.highScore.final], ["joey", 17]);
+  check("closest game: Megan beat Joey by 0.25", [st.closest.winner, st.closest.runnerUp, st.closest.gap], ["megan", "joey", 0.25]);
+  check("rivalry prefers 'me' (Collin) when set", [st.rivalry.a, st.rivalry.b].includes("collin"), true);
+  check("busiest pair in the last game", st.busiest, { a: "collin", b: "megan", count: 1 });
+  check("no saved games -> no champion", Core.stats([games[3]]).champion, undefined);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

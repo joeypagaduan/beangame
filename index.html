@@ -172,6 +172,53 @@ table.grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing
 .dicerow{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin:6px 0;font-weight:650}
 .dicerow .nm{flex:1}
 .dicerow.out{opacity:.4}
+/* home */
+.home{padding-top:0}
+.hero2{position:relative;margin:0 -14px 6px;padding:calc(20px + env(safe-area-inset-top)) 16px 16px;min-height:210px;overflow:hidden;border-radius:0 0 24px 24px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;
+  background:linear-gradient(180deg,rgba(13,21,51,.15) 0%,rgba(13,21,51,.55) 55%,rgba(13,21,51,.92) 100%),url(images/title.jpg) center 6%/cover #0d1533}
+.hero-txt{position:relative;z-index:1}
+.hero2 h1{font-size:28px;margin:0;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.hero2 .tag2{font-size:14px;opacity:.9;color:#ffe08a}
+.hero2 .greet{font-size:16px;margin-top:6px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.floaty{position:absolute;opacity:.85;animation:floaty 7s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-12px) rotate(10deg)}}
+.starts{align-items:stretch}.starts .btn.big{margin:8px 0}
+.btn.same{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:16px;padding:10px}
+.lineup{display:inline-flex;flex-wrap:wrap;gap:2px;justify-content:center}.lineup .pi{margin:0}
+.champ{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border-radius:16px;border:0;color:#1d1405;
+  background:linear-gradient(135deg,#ffe58a,#f5c13b 55%,#e09a12);box-shadow:0 6px 18px rgba(224,154,18,.35)}
+.champ-txt{display:flex;flex-direction:column;gap:2px}
+.champ-name{font-size:21px;font-weight:800}.champ .pn{font-weight:800}
+.crown{display:inline-block;transform-origin:50% 90%}
+.crown.bounce{animation:bounce 1.2s ease-out 2}
+@keyframes bounce{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-14px) rotate(-8deg)}60%{transform:translateY(0) rotate(4deg)}80%{transform:translateY(-4px)}}
+.facts{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:8px -14px 0;padding:0 14px}
+.facts::-webkit-scrollbar{display:none}
+.fact{flex:0 0 86%;scroll-snap-align:center;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.5;min-height:76px}
+.fic{flex:0 0 auto;display:flex}
+.fdots{display:flex;justify-content:center;gap:5px;margin:6px 0 2px}
+.fdots i{width:6px;height:6px;border-radius:3px;background:var(--line)}
+.fdots i.on{background:var(--accent);width:16px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:10px 0 6px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:2px;width:31%}
+.pod .pi{width:34px;height:34px;font-size:16px;margin:0}
+.pod .nm{font-weight:700;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .sc{font-size:13px;color:var(--muted)}
+.pod .step{width:100%;display:flex;align-items:center;justify-content:center;border-radius:10px 10px 4px 4px;font-weight:800;font-size:20px;color:#1d1405}
+.pod.p1 .step{height:64px;background:linear-gradient(#ffe58a,#f5c13b)}
+.pod.p2 .step{height:46px;background:linear-gradient(#eef1f5,#c3cad4)}
+.pod.p3 .step{height:34px;background:linear-gradient(#f3c9a0,#cf8a4f)}
+.livecard{position:relative;border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.livecard .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e5481c;margin-right:6px;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.livecard .lineup{justify-content:flex-start;margin:6px 0 4px}
+.livecard .go{position:absolute;right:12px;top:12px;font-weight:700;color:var(--accent)}
+table.lb{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.lb th{font-size:12px;color:var(--muted);text-align:left;font-weight:600;padding:4px 3px}
+.lb td{padding:7px 3px;border-top:1px solid var(--line)}
+.lb td:first-child{width:28px;text-align:center;font-weight:700}
+.lb tr.me td{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+@media (prefers-reduced-motion: reduce){.floaty,.crown.bounce,.livecard .dot{animation:none}}
 /* sheets, dialogs, toast */
 .sheet-bg,.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
 .sheet-panel{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;max-height:90dvh;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;z-index:21;padding:10px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.25)}
@@ -521,10 +568,99 @@ var Core = (function () {
   }
   const fmtScore = (n) => String(Number(r6(n).toFixed(2)));
 
+  // ---- home-screen stats across saved games (archived ones count too) ----
+  // The pair with the most active log entries in one game.
+  function busiestPair(game) {
+    const n = new Map();
+    for (const e of game.entries) if (e.status === "active") { const k = pairKey(e.from, e.to); n.set(k, (n.get(k) || 0) + 1); }
+    let best = null;
+    for (const [k, c] of n) if (!best || c > best.count) best = { a: k.split("|")[0], b: k.split("|")[1], count: c };
+    return best;
+  }
+  function stats(games, opts) {
+    opts = opts || {};
+    const year = new Date(opts.now || Date.now()).getFullYear();
+    const saved = games.filter((g) => g.status === "saved").sort((a, b) => (a.ended || 0) - (b.ended || 0));
+    const res = new Map(saved.map((g) => [g.id, g.result || scoreGame(g)]));
+    const R = (g) => res.get(g.id);
+    const top = (obj) => { let k = null; for (const id in obj) if (k === null || obj[id] > obj[k]) k = id; return k === null ? null : { pid: k, n: obj[k] }; };
+    function table(list) {
+      const t = {};
+      for (const g of list) for (const r of R(g)) {
+        const x = t[r.pid] || (t[r.pid] = { pid: r.pid, games: 0, wins: 0, total: 0, best: -Infinity });
+        x.games++; x.total += r.final; if (r.rank === 1) x.wins++; if (r.final > x.best) x.best = r.final;
+      }
+      return Object.values(t).map((x) => ({ pid: x.pid, games: x.games, wins: x.wins, avg: r6(x.total / x.games), best: r6(x.best) }))
+        .sort((a, b) => b.wins - a.wins || b.avg - a.avg || b.games - a.games);
+    }
+    const out = { count: saved.length, year, all: table(saved),
+      thisYear: table(saved.filter((g) => new Date(g.ended || g.started).getFullYear() === year)) };
+    if (!saved.length) return out;
+    const last = saved[saved.length - 1];
+    out.lastGameId = last.id;
+    out.champion = { gameId: last.id, final: R(last)[0].final, winners: R(last).filter((r) => r.rank === 1).map((r) => {
+      let streak = 0;
+      for (let i = saved.length - 1; i >= 0; i--) { if (R(saved[i]).some((x) => x.pid === r.pid && x.rank === 1)) streak++; else break; }
+      return { pid: r.pid, streak };
+    }) };
+    // who pooped last
+    const firsts = {}, played = {};
+    let poopGames = 0;
+    for (const g of saved) {
+      g.players.forEach((p) => { played[p] = (played[p] || 0) + 1; });
+      if (g.firstMethod === "poop" && g.firstPlayer) { poopGames++; firsts[g.firstPlayer] = (firsts[g.firstPlayer] || 0) + 1; }
+    }
+    if (poopGames) out.poop = { top: top(firsts), never: Object.keys(played).filter((p) => played[p] >= 3 && !firsts[p]) };
+    // trading habits
+    const itemTimes = {}, credits = {}, owesValue = {};
+    for (const g of saved) {
+      for (const e of g.entries) if (e.status === "active" && e.type === "owe") {
+        itemTimes[e.item] = (itemTimes[e.item] || 0) + 1;
+        credits[e.to] = (credits[e.to] || 0) + 1;
+      }
+      for (const r of R(g)) owesValue[r.pid] = r6((owesValue[r.pid] || 0) + r.owes);
+    }
+    const ti = top(itemTimes); if (ti) out.topItem = { item: ti.pid, n: ti.n };
+    const td = top(owesValue); if (td && td.n > 0) out.debtor = { pid: td.pid, value: td.n };
+    const tg = top(credits); if (tg) out.generous = { pid: tg.pid, n: tg.n };
+    // records
+    for (const g of saved) {
+      const rows = R(g);
+      for (const r of rows) {
+        if (!out.highScore || r.final > out.highScore.final) out.highScore = { pid: r.pid, final: r.final, gameId: g.id, when: g.ended };
+        const boost = r6(r.final - r.points);
+        if (boost > 0 && (!out.comeback || boost > out.comeback.boost)) out.comeback = { pid: r.pid, boost, gameId: g.id, when: g.ended };
+      }
+      const second = rows.find((r) => r.rank > 1);
+      if (second) {
+        const gap = r6(rows[0].final - second.final);
+        if (!out.closest || gap < out.closest.gap) out.closest = { gameId: g.id, gap, winner: rows[0].pid, runnerUp: second.pid, when: g.ended };
+      }
+    }
+    // rivalries: head-to-head finishes between two players
+    const h2h = new Map();
+    for (const g of saved) {
+      const rows = R(g);
+      for (let i = 0; i < rows.length; i++) for (let j = i + 1; j < rows.length; j++) {
+        const [a, b] = rows[i].pid < rows[j].pid ? [rows[i], rows[j]] : [rows[j], rows[i]];
+        const k = a.pid + "|" + b.pid;
+        const x = h2h.get(k) || { a: a.pid, b: b.pid, aw: 0, bw: 0, games: 0 };
+        x.games++; if (a.final > b.final + EPS) x.aw++; else if (b.final > a.final + EPS) x.bw++;
+        h2h.set(k, x);
+      }
+    }
+    const rivals = [...h2h.values()].filter((x) => x.games >= 2);
+    const pick = (list) => list.sort((x, y) => y.games - x.games || Math.abs(x.aw - x.bw) - Math.abs(y.aw - y.bw))[0];
+    const mine = opts.me ? rivals.filter((x) => x.a === opts.me || x.b === opts.me) : [];
+    if (rivals.length) out.rivalry = pick(mine.length ? mine : rivals);
+    out.busiest = busiestPair(last);
+    return out;
+  }
+
   return {
     EPS, r6, uid, DEFAULT_ROSTER, DEFAULT_ITEMS, pairKey, owedOf, pairOwed, orderedEntries,
     applyEntry, computeBoard, trace, debts, scoreGame, addEntry, undoEntry, deleteEntry,
-    editEntry, findDuplicate, dealEntries, paidAllEntries, itemUsage, fmtCount, fmtScore,
+    editEntry, findDuplicate, dealEntries, paidAllEntries, itemUsage, fmtCount, fmtScore, stats, busiestPair,
   };
 })();
 </script>
@@ -546,7 +682,7 @@ const SRC = { pad: "pad", repeat: "repeat", "edit sheet": "edit sheet", "paid al
 function freshState() {
   return { app: "bean-game-tracker", version: 1, roster: clone(Core.DEFAULT_ROSTER), items: clone(Core.DEFAULT_ITEMS),
     games: [], currentGameId: null, lastExportSaved: 0,
-    prefs: { view: "list", theme: "system", accent: "teal", keepAwake: true, fullscreen: true, vibrate: true, poop: true, me: null } };
+    prefs: { view: "list", theme: "system", accent: "teal", keepAwake: true, fullscreen: true, vibrate: true, poop: true, lb: "year", me: null } };
 }
 function normalize(s) {
   const f = freshState();
@@ -767,19 +903,123 @@ function nowText(g, e, t) {
 const plainText = (g, e) => { const d = document.createElement("div"); d.innerHTML = entryText(g, e); return d.textContent; };
 
 /* ---------- home ---------- */
+// Person lookup across games: the roster first, then the newest game that had them (guests).
+function who(pid) {
+  const r = S.roster.find((p) => p.id === pid);
+  if (r) return r;
+  for (let i = S.games.length - 1; i >= 0; i--) if (S.games[i].people[pid]) return S.games[i].people[pid];
+  return { name: "?", initial: "?", color: "#888" };
+}
+const wname = (pid) => `<span class="pn">${badge(who(pid))}${esc(who(pid).name)}</span>`;
+const ordinal = (n) => n + (["th", "st", "nd", "rd"][(n % 100 - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
+const CROWN = (size) => `<svg viewBox="0 0 172 124" width="${size}" height="${Math.round(size * 0.72)}" aria-hidden="true"><g stroke="#6e4a00" stroke-width="7" stroke-linejoin="round" fill="#f5c13b"><path d="M10 92 L2 22 L48 58 L86 4 L124 58 L170 22 L162 92 Z"/><rect x="8" y="86" width="156" height="34" rx="8"/><circle cx="2" cy="20" r="11"/><circle cx="86" cy="4" r="12"/><circle cx="170" cy="20" r="11"/></g><circle cx="46" cy="103" r="8" fill="#d6283b"/><circle cx="86" cy="103" r="9" fill="#2f63e0"/><circle cx="126" cy="103" r="8" fill="#d6283b"/></svg>`;
+function elapsed(ms) { const m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; }
+function lastGame() { return S.games.slice().sort((a, b) => (b.started || 0) - (a.started || 0))[0]; }
+
+function funFacts(st) {
+  const f = [];
+  const IC = (id) => icon(IT(null, id), 34);
+  if (st.poop && st.poop.top) f.push([CROWN(34), `Most consistent bowels: ${wname(st.poop.top.pid)}, first ${st.poop.top.n} time${st.poop.top.n === 1 ? "" : "s"}`]);
+  if (st.poop && st.poop.never.length) f.push([dieSVG(1, 34), `Still waiting for their turn to go first: ${st.poop.never.map(wname).join(", ")}`]);
+  if (st.topItem) { const it = IT(lastGame(), st.topItem.item); f.push([icon(it, 34), `Most traded: ${esc(it.name)}, owed ${st.topItem.n} time${st.topItem.n === 1 ? "" : "s"}`]); }
+  if (st.debtor) f.push([IC("coin"), `Biggest debtor: ${wname(st.debtor.pid)}, ${Core.fmtScore(st.debtor.value)} coins owed at game ends`]);
+  if (st.generous) f.push([IC("card"), `Most generous trader: ${wname(st.generous.pid)}, owed ${st.generous.n} time${st.generous.n === 1 ? "" : "s"}`]);
+  if (st.highScore) f.push([CROWN(34), `Highest score ever: ${wname(st.highScore.pid)} with ${Core.fmtScore(st.highScore.final)} (${dfmt(st.highScore.when)})`]);
+  if (st.closest && st.count > 1) f.push([IC("half"), st.closest.gap ? `Closest game: ${wname(st.closest.winner)} beat ${wname(st.closest.runnerUp)} by ${Core.fmtScore(st.closest.gap)}` : `A dead heat at the top on ${dfmt(st.closest.when)}`]);
+  if (st.comeback) f.push([IC("cardcoin"), `Biggest boost from owes: ${wname(st.comeback.pid)}, +${Core.fmtScore(st.comeback.boost)} in one game`]);
+  if (st.rivalry) { const r = st.rivalry; f.push([IC("chili"), `Rivalry: ${wname(r.a)} ${r.aw}–${r.bw} ${wname(r.b)}${r.games - r.aw - r.bw ? `, ${r.games - r.aw - r.bw} tied` : ""}`]); }
+  return f;
+}
+
 function viewHome() {
   const cur = curGame();
-  const saved = S.games.filter((g) => g.status === "saved" && !g.archived).sort((a, b) => (b.ended || 0) - (a.ended || 0));
-  const appIcon = `<img src="icons/icon.svg" width="48" height="48" alt="" style="border-radius:11px">`;
-  setApp(`<div class="wrap">
-    <div class="hero">${appIcon}<h1>Bean Game Tracker</h1></div>
+  const st = Core.stats(S.games, { me: S.prefs.me });
+  const hour = new Date().getHours();
+  const hello = hour < 5 ? "Up late" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  let greet;
+  if (S.prefs.me) {
+    const me = who(S.prefs.me), i = st.thisYear.findIndex((x) => x.pid === S.prefs.me);
+    greet = `${hello}, ${esc(me.name)}.` + (i >= 0 ? ` You're ${ordinal(i + 1)} this season with ${st.thisYear[i].wins} win${st.thisYear[i].wins === 1 ? "" : "s"}.` : st.count ? " No games for you yet this season." : "");
+  } else greet = `${hello}!`;
+  // champion banner; the crown bounces once whenever a new champion is crowned
+  let champ = "";
+  if (st.champion) {
+    const key = st.champion.gameId;
+    const bounce = S.seenChampion !== key;
+    if (bounce) { S.seenChampion = key; persist(); }
+    const w = st.champion.winners;
+    const streak = Math.max(...w.map((x) => x.streak));
+    champ = `<button class="champ" data-act="nav" data-h="/g/${st.champion.gameId}">
+      <span class="crown ${bounce ? "bounce" : ""}">${CROWN(56)}</span>
+      <span class="champ-txt"><span class="small">${w.length > 1 ? "Reigning co-champions" : "Reigning champion"}</span>
+        <span class="champ-name">${w.map((x) => wname(x.pid)).join(" & ")}</span>
+        <span class="small">${Core.fmtScore(st.champion.final)} points${streak > 1 ? ` · won ${streak} in a row` : ""}</span></span></button>`;
+  }
+  // last game recap with a podium
+  let recap = "";
+  const lg = st.lastGameId && gameById(st.lastGameId);
+  if (lg) {
+    const rows = lg.result || Core.scoreGame(lg);
+    const podium = [rows.find((r) => r.rank === 2) || rows[1], rows[0], rows.find((r) => r.rank === 3) || rows[2]].filter(Boolean);
+    const busy = st.busiest;
+    recap = `<button class="card recap" data-act="nav" data-h="/g/${lg.id}"><b>Last game</b> <span class="muted small">${dfmt(lg.ended || lg.started)}</span>
+      <div class="podium">${podium.map((r) => { const p = P(lg, r.pid), place = r === rows[0] ? 1 : r.rank;
+        return `<div class="pod p${Math.min(place, 3)}"><span class="pi" style="background:${esc(p.color)}">${esc(p.initial)}</span><span class="nm">${esc(p.name)}</span><span class="sc">${Core.fmtScore(r.final)}</span><span class="step">${place}</span></div>`; }).join("")}</div>
+      ${busy ? `<div class="small muted">Busiest pair: ${pname(lg, busy.a)} ↔ ${pname(lg, busy.b)}, ${busy.count} trades</div>` : ""}</button>`;
+  }
+  // game in progress snapshot
+  let live = "";
+  if (cur) {
+    const ds = Core.debts(Core.computeBoard(cur.entries)).map((d) => Object.assign(d, { v: d.count * (Number(IT(cur, d.item).value) || 0) })).sort((a, b) => b.v - a.v);
+    const big = ds[0];
+    live = `<button class="card livecard" data-act="nav" data-h="/play"><span class="dot"></span><b>Game in progress</b> <span class="muted small">${elapsed(Date.now() - cur.started)}</span>
+      <div class="lineup">${cur.players.map((p) => badge(P(cur, p))).join("")}</div>
+      <div class="small">${cur.entries.filter((e) => e.status === "active").length} trades logged${cur.firstPlayer ? ` · ${esc(P(cur, cur.firstPlayer).name)} went first` : ""}</div>
+      ${big ? `<div class="small">Biggest owe: ${pname(cur, big.from)} → ${pname(cur, big.to)} ${itemHTML(cur, big.item, big.count, 18)}</div>` : ""}
+      <span class="go">Continue ›</span></button>`;
+  }
+  const lg2 = lastGame();
+  const same = lg2 ? lg2.players : null;
+  const facts = funFacts(st);
+  const lbRows = (S.prefs.lb === "all" ? st.all : st.thisYear);
+  const beans = ["red", "garden", "blue", "chili", "wax", "coffee", "soy"].map((id, i) =>
+    `<span class="floaty" style="left:${[6, 80, 16, 70, 44, 90, 28][i]}%;top:${[16, 12, 52, 46, 8, 70, 76][i]}%;animation-delay:-${i * 0.9}s">${icon(IT(null, id), [26, 22, 18, 24, 16, 20, 18][i])}</span>`).join("");
+  setApp(`<div class="wrap home">
+    <header class="hero2">${beans}<div class="hero-txt"><h1>Bean Game Tracker</h1><div class="tag2"><i>Where family gets cutthroat...</i></div><div class="greet">${greet}</div></div></header>
     ${needsBackup() ? `<div class="banner"><span>${savedCount() - (S.lastExportSaved || 0)} games saved since your last backup.</span><button class="btn sm" data-act="export">Export backup</button></div>` : ""}
-    ${cur ? `<button class="card" data-act="nav" data-h="/play"><b>Continue game</b><div class="muted small">Started ${tfmt(cur.started)} · ${cur.players.map((p) => esc(P(cur, p).name)).join(", ")}</div></button>` : ""}
-    <button class="btn big ${cur ? "" : "primary"}" data-act="nav" data-h="/new">New game</button>
-    <h2>Last games</h2>
-    ${saved.slice(0, 3).map(gameCard).join("") || `<div class="muted">No saved games yet.</div>`}
+    ${live}
+    <div class="row2 starts"><button class="btn big ${cur ? "" : "primary"}" data-act="nav" data-h="/new">New game</button>
+      ${same ? `<button class="btn big same" data-act="sameTable"><span>Same table</span><span class="lineup">${same.map((p) => badge(P(lg2, p))).join("")}</span></button>` : ""}</div>
+    ${champ}
+    ${facts.length ? `<div class="facts" id="facts">${facts.map(([ic, t]) => `<div class="fact"><span class="fic">${ic}</span><span>${t}</span></div>`).join("")}</div>
+      <div class="fdots">${facts.map((_, i) => `<i data-i="${i}" class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}
+    ${recap}
+    ${st.count ? `<h2>Leaderboard</h2>${seg3("lb", [["year", "This year"], ["all", "All time"]])}
+      ${lbRows.length ? `<table class="lb"><tr><th></th><th>Player</th><th>Wins</th><th>Games</th><th>Avg</th><th>Best</th></tr>${lbRows.map((x, i) =>
+        `<tr class="${x.pid === S.prefs.me ? "me" : ""}"><td>${i === 0 && x.wins ? CROWN(20) : i + 1}</td><td>${wname(x.pid)}</td><td><b>${x.wins}</b></td><td>${x.games}</td><td>${Core.fmtScore(x.avg)}</td><td>${Core.fmtScore(x.best)}</td></tr>`).join("")}</table>`
+        : `<p class="muted small">No games saved in ${st.year} yet.</p>`}`
+      : `<div class="card"><b>Your first game unlocks the fun.</b><div class="small muted">Play and save a game to see the reigning champion, the leaderboard, rivalries and who has the most consistent bowels.</div></div>`}
     <div class="row2" style="margin-top:14px"><button class="btn" data-act="nav" data-h="/games">History</button><button class="btn" data-act="nav" data-h="/settings">Settings</button></div>
   </div>`);
+  startFacts();
+}
+// Fun-fact cards: swipe through them; they also advance by themselves (not with reduced motion, and they pause after a touch).
+let factsTimer = null, factsPausedUntil = 0;
+function startFacts() {
+  clearInterval(factsTimer);
+  const el = $("#facts");
+  if (!el) return;
+  const dots = [...document.querySelectorAll(".fdots i")];
+  const idx = () => Math.round(el.scrollLeft / (el.firstElementChild.offsetWidth + 10));
+  el.addEventListener("scroll", () => { const i = idx(); dots.forEach((d, j) => d.classList.toggle("on", i === j)); }, { passive: true });
+  el.addEventListener("touchstart", () => { factsPausedUntil = Date.now() + 15000; }, { passive: true });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || el.children.length < 2) return;
+  factsTimer = setInterval(() => {
+    if (!document.body.contains(el)) { clearInterval(factsTimer); return; }
+    if (Date.now() < factsPausedUntil) return;
+    const next = (idx() + 1) % el.children.length;
+    el.scrollTo({ left: next * (el.firstElementChild.offsetWidth + 10), behavior: "smooth" });
+  }, 6000);
 }
 function gameCard(g) {
   const rows = g.result || Core.scoreGame(g);
@@ -1345,9 +1585,18 @@ function viewDetail(id) {
 }
 
 /* ---------- settings ---------- */
-const APP_VERSION = "1.2";
+const APP_VERSION = "1.3";
 // Newest first. Add an entry (and bump APP_VERSION and VERSION in sw.js) with every release.
 const CHANGELOG = [
+  { v: "1.3", date: "Dec 10, 2026", changes: [
+    "New home screen: the title artwork as a header with floating beans and a greeting",
+    "Reigning champion banner with win streaks; the crown bounces when a new champion is crowned",
+    "Leaderboard (this year / all time): wins, games, average and best score",
+    "\"Same table\" button starts a game with last game's players in the same seats",
+    "Swipeable fun facts: most consistent bowels, most traded bean, biggest debtor, records and rivalries",
+    "Live snapshot of the game in progress and a podium recap of the last game",
+    "Motion is skipped when the phone is set to reduce motion",
+  ] },
   { v: "1.2", date: "Dec 10, 2026", changes: [
     "Tap and hold a game in History or on the home screen to archive or delete it (also on the game's page)",
     "Archived games are tucked under Show archived in History",
@@ -1526,6 +1775,14 @@ const A = {
   pickFirst: (el) => { const g = curGame(); g.firstPlayer = el.dataset.id; g.firstMethod = "poop"; delete g.firstRoll; persist(); buzz(); render(); },
   rollDice: () => rollDice(),
   redoFirst: () => { const g = curGame(); delete g.firstPlayer; delete g.firstMethod; delete g.firstRoll; ui.first = null; persist(); render(); },
+  sameTable: () => {
+    const g = lastGame();
+    if (!g) return;
+    ui.ng = { order: g.players.filter((p) => S.roster.some((r) => r.id === p) || (g.people[p] && g.people[p].guest)),
+      guests: g.players.filter((p) => g.people[p] && g.people[p].guest).map((p) => Object.assign({ id: p, nicknames: [] }, g.people[p], { guest: true })) };
+    enterFull();
+    startGame();
+  },
   waffle: () => { ui.waffle = !ui.waffle; render(); },
   setPref: (el) => { S.prefs[el.dataset.pref] = el.dataset.v; persist(); applyAppearance(); render(); },
   togglePref: (el) => { const k = el.dataset.pref; S.prefs[k] = !S.prefs[k]; persist(); render(); if (k === "fullscreen" && !S.prefs[k]) exitFull(); },
